@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КИНОЗАЛ — Смотри кино онлайн</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Raleway:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --bg2: #0d1420;
+  --bg3: #111827;
+  --card: #0f1724;
+  --border: rgba(255,255,255,0.07);
+  --accent: #e50914;
+  --accent2: #ff6b35;
+  --gold: #f5c518;
+  --text: #f0f4ff;
+  --text2: #8892a4;
+  --text3: #4a5568;
+  --glass: rgba(15,23,36,0.85);
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  --glow: 0 0 40px rgba(229,9,20,0.3);
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme="light"] {
+  --bg: #f0f4f8;
+  --bg2: #e2e8f0;
+  --bg3: #fff;
+  --card: #fff;
+  --border: rgba(0,0,0,0.08);
+  --text: #0d1420;
+  --text2: #4a5568;
+  --text3: #a0aec0;
+  --glass: rgba(255,255,255,0.9);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Raleway',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* ===== HEADER ===== */
+#header {
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:0 5%;
+  height:70px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(8,12,20,0.98),rgba(8,12,20,0));
+  transition:background var(--transition);
+}
+#header.scrolled{background:rgba(8,12,20,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{
+  font-family:'Unbounded',sans-serif;
+  font-size:1.5rem;font-weight:900;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,#e50914,#ff6b35);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  cursor:pointer;user-select:none;
+}
+nav{display:flex;align-items:center;gap:8px}
+.nav-btn{
+  background:none;border:none;color:var(--text2);
+  font-family:'Raleway',sans-serif;font-size:0.88rem;font-weight:500;
+  cursor:pointer;padding:8px 14px;border-radius:8px;
+  transition:all var(--transition);white-space:nowrap;
+}
+.nav-btn:hover,.nav-btn.active{color:var(--text);background:rgba(255,255,255,0.06)}
+.search-wrap{position:relative;display:flex;align-items:center}
+#searchInput{
+  background:rgba(255,255,255,0.07);border:1px solid var(--border);
+  color:var(--text);font-family:'Raleway',sans-serif;font-size:0.88rem;
+  padding:9px 40px 9px 16px;border-radius:25px;width:220px;
+  transition:all var(--transition);outline:none;
+}
+#searchInput:focus{background:rgba(255,255,255,0.1);border-color:rgba(229,9,20,0.5);width:280px}
+#searchInput::placeholder{color:var(--text3)}
+.search-icon{position:absolute;right:12px;color:var(--text3);pointer-events:none;font-size:14px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  background:rgba(255,255,255,0.07);border:1px solid var(--border);
+  color:var(--text);cursor:pointer;width:38px;height:38px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);font-size:14px;
+}
+.icon-btn:hover{background:rgba(229,9,20,0.2);border-color:var(--accent);color:var(--accent)}
+.user-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#e50914,#ff6b35);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Unbounded',sans-serif;font-size:0.75rem;font-weight:700;
+  cursor:pointer;border:2px solid transparent;transition:all var(--transition);
+}
+.user-avatar:hover{border-color:var(--accent);transform:scale(1.05)}
+.mobile-menu-btn{display:none;background:none;border:none;color:var(--text);cursor:pointer;font-size:1.3rem;padding:5px}
+
+/* ===== SEARCH DROPDOWN ===== */
+#searchResults{
+  position:absolute;top:calc(100% + 10px);right:0;
+  width:380px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);box-shadow:var(--shadow);
+  overflow:hidden;display:none;z-index:2000;
+  backdrop-filter:blur(20px);
+}
+#searchResults.show{display:block;animation:fadeDown 0.2s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.search-result-item{
+  display:flex;gap:12px;padding:12px 16px;cursor:pointer;
+  transition:background var(--transition);align-items:center;
+}
+.search-result-item:hover{background:rgba(255,255,255,0.05)}
+.search-result-item img{width:45px;height:65px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.search-result-info h4{font-size:0.88rem;font-weight:600;margin-bottom:3px}
+.search-result-info span{font-size:0.78rem;color:var(--text2)}
+.search-no-results{padding:24px;text-align:center;color:var(--text2);font-size:0.9rem}
+
+/* ===== HERO ===== */
+#hero{
+  position:relative;height:100vh;min-height:600px;
+  display:flex;align-items:flex-end;padding-bottom:10%;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;background-size:cover;background-position:center top;
+  transition:all 1s ease;
+}
+.hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,12,20,1) 0%,rgba(8,12,20,0.7) 40%,rgba(8,12,20,0.1) 100%);
+}
+.hero-content{position:relative;z-index:1;padding:0 5%;max-width:650px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(229,9,20,0.2);border:1px solid rgba(229,9,20,0.4);
+  padding:5px 14px;border-radius:20px;font-size:0.75rem;font-weight:700;
+  color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;
+}
+.hero-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(2rem,5vw,4rem);font-weight:900;
+  line-height:1.05;margin-bottom:16px;
+  text-shadow:0 4px 30px rgba(0,0,0,0.5);
+}
+.hero-meta{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.hero-rating{
+  display:flex;align-items:center;gap:5px;
+  color:var(--gold);font-weight:700;font-size:1rem;
+}
+.hero-year,.hero-genre,.hero-duration{color:var(--text2);font-size:0.88rem}
+.hero-desc{color:var(--text2);font-size:0.95rem;line-height:1.7;margin-bottom:28px;max-width:500px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#e50914,#c10810);
+  color:#fff;border:none;padding:14px 28px;border-radius:10px;
+  font-family:'Raleway',sans-serif;font-size:0.95rem;font-weight:700;
+  cursor:pointer;transition:all var(--transition);letter-spacing:0.3px;
+}
+.btn-primary:hover{transform:scale(1.03);box-shadow:var(--glow)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.12);backdrop-filter:blur(10px);
+  color:var(--text);border:1px solid rgba(255,255,255,0.2);
+  padding:14px 28px;border-radius:10px;
+  font-family:'Raleway',sans-serif;font-size:0.95rem;font-weight:600;
+  cursor:pointer;transition:all var(--transition);
+}
+.btn-secondary:hover{background:rgba(255,255,255,0.18)}
+.hero-dots{
+  position:absolute;bottom:30px;right:5%;z-index:1;
+  display:flex;gap:8px;
+}
+.hero-dot{
+  width:8px;height:8px;border-radius:4px;
+  background:rgba(255,255,255,0.3);cursor:pointer;transition:all 0.3s ease;
+  border:none;
+}
+.hero-dot.active{background:var(--accent);width:24px}
+
+/* ===== SECTIONS ===== */
+.section{padding:50px 5%}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.section-title{
+  font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:700;
+  display:flex;align-items:center;gap:10px;
+}
+.section-title::before{
+  content:'';display:block;width:4px;height:24px;
+  background:linear-gradient(to bottom,#e50914,#ff6b35);border-radius:2px;
+}
+.see-all{
+  color:var(--accent);font-size:0.85rem;font-weight:600;
+  cursor:pointer;background:none;border:none;
+  transition:all var(--transition);display:flex;align-items:center;gap:4px;
+}
+.see-all:hover{color:var(--accent2);gap:8px}
+
+/* ===== FILM GRID ===== */
+.films-row{
+  display:grid;gap:16px;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+}
+.films-row.large{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+/* ===== FILM CARD ===== */
+.film-card{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  background:var(--card);cursor:pointer;
+  transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border:1px solid var(--border);
+}
+.film-card:hover{
+  transform:translateY(-8px) scale(1.02);
+  box-shadow:0 30px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(229,9,20,0.3);
+  z-index:5;
+}
+.film-poster{
+  position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;
+}
+.film-poster img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform 0.5s ease;display:block;
+}
+.film-card:hover .film-poster img{transform:scale(1.08)}
+.film-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,12,20,0.95) 0%,transparent 50%);
+  opacity:0;transition:opacity 0.3s ease;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:16px;
+}
+.film-card:hover .film-overlay{opacity:1}
+.play-btn-overlay{
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(229,9,20,0.9);border:2px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 12px;font-size:18px;color:#fff;
+  transform:scale(0.8);transition:transform 0.3s ease;
+}
+.film-card:hover .play-btn-overlay{transform:scale(1)}
+.film-actions-overlay{display:flex;gap:8px;justify-content:center}
+.mini-action-btn{
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
+  color:#fff;cursor:pointer;padding:6px 12px;border-radius:6px;
+  font-size:0.75rem;font-weight:600;transition:all var(--transition);
+  font-family:'Raleway',sans-serif;
+}
+.mini-action-btn:hover{background:rgba(229,9,20,0.6);border-color:var(--accent)}
+.rating-badge{
+  position:absolute;top:10px;right:10px;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);
+  border-radius:6px;padding:3px 8px;
+  display:flex;align-items:center;gap:4px;
+  font-size:0.78rem;font-weight:700;color:var(--gold);
+  border:1px solid rgba(245,197,24,0.2);
+}
+.genre-badge{
+  position:absolute;top:10px;left:10px;
+  background:rgba(229,9,20,0.85);backdrop-filter:blur(10px);
+  border-radius:6px;padding:3px 8px;
+  font-size:0.7rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.5px;
+}
+.new-badge{
+  position:absolute;top:10px;left:10px;
+  background:linear-gradient(135deg,#00b09b,#96c93d);
+  border-radius:6px;padding:3px 8px;
+  font-size:0.7rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.5px;
+}
+.fav-btn{
+  position:absolute;top:10px;right:40px;
+  background:rgba(0,0,0,0.6);border:none;color:#fff;
+  width:28px;height:28px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  transition:all var(--transition);opacity:0;
+}
+.film-card:hover .fav-btn{opacity:1}
+.fav-btn.active,.fav-btn:hover{color:var(--accent);background:rgba(229,9,20,0.3)}
+.film-info{padding:12px}
+.film-title{font-size:0.88rem;font-weight:700;margin-bottom:4px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-sub{display:flex;align-items:center;gap:8px;font-size:0.75rem;color:var(--text2)}
+.film-year{color:var(--text2)}
+.film-rating-mini{color:var(--gold);font-weight:700;display:flex;align-items:center;gap:2px}
+
+/* ===== SKELETON ===== */
+.skeleton{
+  background:linear-gradient(90deg,var(--bg3) 25%,rgba(255,255,255,0.05) 50%,var(--bg3) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius);
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skeleton-card{
+  border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);
+}
+.skeleton-poster{width:100%;aspect-ratio:2/3}
+.skeleton-info{padding:12px}
+.skeleton-line{height:12px;margin-bottom:8px;border-radius:4px}
+.skeleton-line.short{width:60%}
+
+/* ===== CATEGORIES / GENRES ===== */
+.genre-tabs{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;
+}
+.genre-tab{
+  padding:8px 18px;border-radius:25px;font-size:0.83rem;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,0.04);
+  color:var(--text2);transition:all var(--transition);font-family:'Raleway',sans-serif;
+}
+.genre-tab:hover,.genre-tab.active{
+  background:linear-gradient(135deg,rgba(229,9,20,0.2),rgba(255,107,53,0.1));
+  border-color:rgba(229,9,20,0.4);color:var(--text);
+}
+
+/* ===== TOP FILMS ===== */
+.top-list{display:flex;flex-direction:column;gap:12px}
+.top-item{
+  display:flex;align-items:center;gap:16px;padding:12px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  cursor:pointer;transition:all var(--transition);
+}
+.top-item:hover{background:rgba(255,255,255,0.04);border-color:rgba(229,9,20,0.3);transform:translateX(6px)}
+.top-rank{
+  font-family:'Unbounded',sans-serif;font-size:1.5rem;font-weight:900;
+  width:40px;text-align:center;flex-shrink:0;
+  background:linear-gradient(135deg,#e50914,#ff6b35);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.top-item img{width:50px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.top-info{flex:1;min-width:0}
+.top-info h4{font-size:0.9rem;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-info p{font-size:0.78rem;color:var(--text2)}
+.top-rating{color:var(--gold);font-weight:700;font-size:0.9rem;display:flex;align-items:center;gap:3px}
+
+/* ===== MODAL ===== */
+#modal{
+  position:fixed;inset:0;z-index:3000;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+#modal.show{display:flex}
+.modal-backdrop{
+  position:absolute;inset:0;background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(8px);cursor:pointer;
+}
+.modal-box{
+  position:relative;z-index:1;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  width:100%;max-width:900px;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow);animation:modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{
+  position:absolute;top:16px;right:16px;z-index:1;
+  background:rgba(255,255,255,0.1);border:1px solid var(--border);color:var(--text);
+  width:36px;height:36px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all var(--transition);
+}
+.modal-close:hover{background:rgba(229,9,20,0.3);border-color:var(--accent)}
+.modal-hero{
+  position:relative;height:300px;overflow:hidden;border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+}
+.modal-hero img{width:100%;height:100%;object-fit:cover}
+.modal-hero::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,var(--bg2) 0%,rgba(0,0,0,0.3) 60%);
+}
+.modal-body{padding:0 32px 32px}
+.modal-title{
+  font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:900;
+  margin:-50px 0 12px;position:relative;z-index:1;
+  text-shadow:0 2px 20px rgba(0,0,0,0.8);
+}
+.modal-meta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:center}
+.meta-tag{
+  background:rgba(255,255,255,0.07);border:1px solid var(--border);
+  padding:4px 12px;border-radius:6px;font-size:0.8rem;font-weight:600;
+}
+.meta-rating{color:var(--gold);font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:4px}
+.modal-desc{color:var(--text2);line-height:1.75;margin-bottom:24px;font-size:0.95rem}
+.modal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.cast-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;margin-bottom:24px;
+}
+.cast-item{text-align:center}
+.cast-item img{
+  width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 6px;
+  border:2px solid var(--border);transition:border-color var(--transition);
+}
+.cast-item:hover img{border-color:var(--accent)}
+.cast-name{font-size:0.75rem;font-weight:600;color:var(--text2)}
+.modal-section-title{font-family:'Unbounded',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:12px;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.reviews-list{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.review-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;
+}
+.review-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.reviewer{font-weight:700;font-size:0.88rem}
+.review-stars{color:var(--gold);font-size:0.78rem}
+.review-text{color:var(--text2);font-size:0.85rem;line-height:1.6}
+.similar-row{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;
+}
+
+/* ===== PLAYER ===== */
+#player{
+  position:fixed;inset:0;z-index:4000;background:#000;
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;
+}
+#player.show{display:flex}
+.player-close{
+  position:absolute;top:20px;right:20px;
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
+  color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  transition:all var(--transition);z-index:1;
+}
+.player-close:hover{background:rgba(229,9,20,0.5)}
+.player-title{
+  position:absolute;top:20px;left:50%;transform:translateX(-50%);
+  font-family:'Unbounded',sans-serif;font-size:0.9rem;font-weight:700;
+  color:#fff;text-align:center;
+}
+.video-container{
+  width:100%;max-width:1200px;aspect-ratio:16/9;
+  position:relative;background:#0a0a0a;border-radius:4px;overflow:hidden;
+}
+.video-placeholder{
+  width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:#0a0a0a;
+  gap:16px;
+}
+.video-placeholder img{
+  width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0.2;
+}
+.play-big-btn{
+  position:relative;z-index:1;
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,#e50914,#c10810);
+  border:none;color:#fff;font-size:28px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);box-shadow:0 0 40px rgba(229,9,20,0.5);
+}
+.play-big-btn:hover{transform:scale(1.1)}
+.player-controls{
+  position:absolute;bottom:0;left:0;right:0;padding:20px;
+  background:linear-gradient(to top,rgba(0,0,0,0.8),transparent);
+  display:flex;flex-direction:column;gap:10px;
+}
+.progress-bar{
+  width:100%;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;cursor:pointer;
+}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width 0.1s}
+.controls-row{display:flex;align-items:center;justify-content:space-between}
+.controls-left,.controls-right{display:flex;align-items:center;gap:12px}
+.ctrl-btn{
+  background:none;border:none;color:#fff;cursor:pointer;
+  font-size:18px;transition:all var(--transition);
+  display:flex;align-items:center;
+}
+.ctrl-btn:hover{color:var(--accent);transform:scale(1.1)}
+.time-display{font-size:0.8rem;color:rgba(255,255,255,0.7)}
+
+/* ===== AUTH MODAL ===== */
+#authModal{
+  position:fixed;inset:0;z-index:5000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#authModal.show{display:flex}
+.auth-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);cursor:pointer}
+.auth-box{
+  position:relative;z-index:1;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  width:100%;max-width:420px;padding:40px;
+  animation:modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.auth-logo{
+  font-family:'Unbounded',sans-serif;font-size:1.5rem;font-weight:900;
+  background:linear-gradient(135deg,#e50914,#ff6b35);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;margin-bottom:8px;
+}
+.auth-title{text-align:center;font-size:1.2rem;font-weight:700;margin-bottom:28px}
+.auth-tabs{display:flex;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{
+  flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;
+  font-size:0.88rem;font-weight:600;transition:all var(--transition);color:var(--text2);
+  border:none;background:none;font-family:'Raleway',sans-serif;
+}
+.auth-tab.active{background:var(--accent);color:#fff}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:0.83rem;font-weight:600;margin-bottom:6px;color:var(--text2)}
+.form-input{
+  width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);
+  color:var(--text);font-family:'Raleway',sans-serif;font-size:0.9rem;
+  padding:12px 16px;border-radius:10px;outline:none;transition:all var(--transition);
+}
+.form-input:focus{background:rgba(255,255,255,0.09);border-color:rgba(229,9,20,0.5)}
+.form-input::placeholder{color:var(--text3)}
+.form-submit{
+  width:100%;background:linear-gradient(135deg,#e50914,#c10810);
+  color:#fff;border:none;padding:14px;border-radius:10px;
+  font-family:'Raleway',sans-serif;font-size:0.95rem;font-weight:700;
+  cursor:pointer;transition:all var(--transition);margin-top:8px;
+}
+.form-submit:hover{transform:scale(1.01);box-shadow:var(--glow)}
+.auth-divider{text-align:center;color:var(--text3);font-size:0.83rem;margin:16px 0;position:relative}
+.auth-divider::before,.auth-divider::after{
+  content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--border);
+}
+.auth-divider::before{left:0}.auth-divider::after{right:0}
+
+/* ===== PROFILE ===== */
+#profileModal{
+  position:fixed;inset:0;z-index:5000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#profileModal.show{display:flex}
+.profile-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);cursor:pointer}
+.profile-box{
+  position:relative;z-index:1;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  width:100%;max-width:700px;padding:0;overflow:hidden;
+  animation:modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.profile-header{
+  background:linear-gradient(135deg,rgba(229,9,20,0.3),rgba(255,107,53,0.1));
+  padding:32px;display:flex;align-items:center;gap:20px;
+  border-bottom:1px solid var(--border);
+}
+.profile-avatar-big{
+  width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,#e50914,#ff6b35);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Unbounded',sans-serif;font-size:1.5rem;font-weight:900;
+  border:3px solid rgba(229,9,20,0.4);
+}
+.profile-name-section h2{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.profile-name-section p{color:var(--text2);font-size:0.88rem}
+.profile-content{padding:24px 32px}
+.profile-tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:0}
+.profile-tab{
+  padding:10px 18px;border:none;background:none;color:var(--text2);
+  font-family:'Raleway',sans-serif;font-size:0.88rem;font-weight:600;
+  cursor:pointer;transition:all var(--transition);border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.profile-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.profile-tab-content{display:none}
+.profile-tab-content.active{display:block}
+.fav-grid,.history-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;
+}
+.mini-card{cursor:pointer;border-radius:8px;overflow:hidden;border:1px solid var(--border);transition:all var(--transition)}
+.mini-card:hover{transform:scale(1.04);border-color:rgba(229,9,20,0.4)}
+.mini-card img{width:100%;aspect-ratio:2/3;object-fit:cover}
+.mini-card p{padding:6px;font-size:0.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-state{
+  text-align:center;padding:40px;color:var(--text2);
+}
+.empty-state .emoji{font-size:3rem;margin-bottom:12px}
+.empty-state p{font-size:0.9rem}
+.profile-close{
+  position:absolute;top:16px;right:16px;
+  background:rgba(255,255,255,0.1);border:1px solid var(--border);color:var(--text);
+  width:36px;height:36px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all var(--transition);
+}
+.profile-close:hover{background:rgba(229,9,20,0.3);border-color:var(--accent)}
+
+/* ===== CATALOG PAGE ===== */
+#catalogSection{padding:80px 5% 50px}
+.catalog-header{margin-bottom:32px}
+.catalog-title{font-family:'Unbounded',sans-serif;font-size:2rem;font-weight:900;margin-bottom:8px}
+.catalog-subtitle{color:var(--text2);font-size:0.95rem}
+.filters-bar{
+  display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;align-items:center;
+}
+.filter-select{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  font-family:'Raleway',sans-serif;font-size:0.85rem;
+  padding:9px 16px;border-radius:10px;outline:none;cursor:pointer;transition:all var(--transition);
+}
+.filter-select:focus{border-color:rgba(229,9,20,0.5)}
+.filter-select option{background:var(--bg2)}
+.sort-btn{
+  padding:9px 16px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);color:var(--text2);font-family:'Raleway',sans-serif;font-size:0.85rem;
+  cursor:pointer;transition:all var(--transition);
+}
+.sort-btn.active,.sort-btn:hover{background:rgba(229,9,20,0.15);border-color:rgba(229,9,20,0.4);color:var(--text)}
+#catalogGrid{
+  display:grid;gap:16px;
+  grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+}
+.load-more-btn{
+  display:block;margin:32px auto 0;
+  background:transparent;border:2px solid var(--accent);
+  color:var(--accent);font-family:'Raleway',sans-serif;font-size:0.9rem;font-weight:700;
+  padding:12px 36px;border-radius:10px;cursor:pointer;transition:all var(--transition);
+}
+.load-more-btn:hover{background:var(--accent);color:#fff}
+
+/* ===== TOAST ===== */
+#toast{
+  position:fixed;bottom:30px;right:30px;z-index:9999;
+  background:var(--card);border:1px solid var(--border);
+  padding:14px 20px;border-radius:12px;
+  font-size:0.88rem;font-weight:600;
+  box-shadow:var(--shadow);
+  transform:translateY(100px);opacity:0;transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display:flex;align-items:center;gap:10px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{border-left:3px solid #00b09b}
+#toast.error{border-left:3px solid var(--accent)}
+#toast.info{border-left:3px solid #667eea}
+
+/* ===== SCROLL TO TOP ===== */
+#scrollTop{
+  position:fixed;bottom:30px;left:30px;z-index:1000;
+  background:linear-gradient(135deg,#e50914,#c10810);
+  color:#fff;border:none;width:44px;height:44px;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:var(--glow);transition:all var(--transition);
+  opacity:0;pointer-events:none;transform:translateY(10px);
+}
+#scrollTop.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+#scrollTop:hover{transform:scale(1.1) translateY(-2px)}
+
+/* ===== FOOTER ===== */
+footer{
+  background:var(--bg2);border-top:1px solid var(--border);padding:60px 5% 30px;
+}
+.footer-top{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:40px;margin-bottom:40px}
+.footer-brand p{color:var(--text2);font-size:0.85rem;line-height:1.7;margin-top:12px;max-width:280px}
+.footer-col h4{font-family:'Unbounded',sans-serif;font-size:0.82rem;font-weight:700;margin-bottom:16px;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.footer-col a{
+  display:block;color:var(--text2);text-decoration:none;font-size:0.85rem;
+  margin-bottom:8px;transition:color var(--transition);
+}
+.footer-col a:hover{color:var(--text)}
+.footer-bottom{
+  border-top:1px solid var(--border);padding-top:24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:gap;
+}
+.footer-copy{color:var(--text3);font-size:0.8rem}
+.social-links{display:flex;gap:10px}
+.social-btn{
+  width:36px;height:36px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.04);color:var(--text2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all var(--transition);font-size:14px;text-decoration:none;
+}
+.social-btn:hover{border-color:rgba(229,9,20,0.4);color:var(--accent);background:rgba(229,9,20,0.1)}
+
+/* ===== HERO BANNER CAROUSEL ===== */
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease}
+.hero-slide.active{opacity:1}
+
+/* ===== FEATURED ROW ===== */
+.featured-film{
+  position:relative;border-radius:var(--radius-lg);overflow:hidden;
+  cursor:pointer;aspect-ratio:16/9;
+}
+.featured-film img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease}
+.featured-film:hover img{transform:scale(1.05)}
+.featured-film::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8),transparent 50%)}
+.featured-info{position:absolute;bottom:0;left:0;right:0;padding:24px;z-index:1}
+.featured-info h3{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:6px}
+.featured-info p{color:rgba(255,255,255,0.7);font-size:0.85rem}
+.featured-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+}
+
+/* ===== BANNER STATS ===== */
+.stats-bar{
+  background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:24px 5%;display:flex;gap:0;overflow:hidden;
+}
+.stat-item{
+  flex:1;text-align:center;position:relative;
+}
+.stat-item::after{
+  content:'';position:absolute;right:0;top:20%;height:60%;
+  width:1px;background:var(--border);
+}
+.stat-item:last-child::after{display:none}
+.stat-num{
+  font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:900;
+  background:linear-gradient(135deg,#e50914,#ff6b35);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-label{color:var(--text2);font-size:0.8rem;margin-top:4px}
+
+/* ===== NOTIFICATION DOT ===== */
+.notif-dot{
+  width:8px;height:8px;background:var(--accent);border-radius:50%;
+  position:absolute;top:6px;right:6px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .footer-top{grid-template-columns:1fr 1fr}
+  .featured-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  nav{display:none}
+  nav.mobile-open{
+    display:flex;flex-direction:column;
+    position:fixed;top:70px;left:0;right:0;bottom:0;
+    background:rgba(8,12,20,0.98);backdrop-filter:blur(20px);
+    padding:20px 5%;z-index:999;
+  }
+  nav.mobile-open .nav-btn{font-size:1.1rem;padding:14px;border-bottom:1px solid var(--border)}
+  .mobile-menu-btn{display:block}
+  #searchInput{width:160px}
+  #searchInput:focus{width:200px}
+  #searchResults{width:300px}
+  .hero-title{font-size:1.8rem}
+  .hero-desc{display:none}
+  .footer-top{grid-template-columns:1fr}
+  .footer-col:not(:first-child){display:none}
+  .stats-bar{flex-wrap:wrap}
+  .stat-item{min-width:50%;margin-bottom:16px}
+  .stat-item::after{display:none}
+  .featured-grid{grid-template-columns:1fr}
+  .featured-grid .featured-film:not(:first-child){display:none}
+  .films-row{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+@media(max-width:480px){
+  #header{padding:0 4%}
+  .films-row{grid-template-columns:repeat(2,1fr)}
+  #catalogGrid{grid-template-columns:repeat(2,1fr)}
+  .modal-body{padding:0 16px 24px}
+  .modal-title{font-size:1.3rem}
+  .auth-box{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="logo" onclick="showPage('home')">🎬 КИНОЗАЛ</div>
+  <nav id="nav">
+    <button class="nav-btn active" onclick="showPage('home');setActive(this)">Главная</button>
+    <button class="nav-btn" onclick="showPage('catalog');setActive(this)">Каталог</button>
+    <button class="nav-btn" onclick="showPage('top');setActive(this)">Топ фильмов</button>
+    <button class="nav-btn" onclick="showPage('new');setActive(this)">Новинки</button>
+  </nav>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="🔍 Поиск фильмов..." oninput="handleSearch(this.value)" autocomplete="off">
+      <div id="searchResults"></div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleTheme()" title="Сменить тему">☀️</button>
+      <button class="icon-btn" onclick="openFavorites()" title="Избранное">❤️</button>
+      <div id="userAvatarBtn" class="user-avatar" onclick="handleUserClick()">?</div>
+    </div>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</header>
+
+<!-- HOME PAGE -->
+<div id="homePage">
+  <!-- HERO -->
+  <section id="hero">
+    <div id="heroSlides"></div>
+    <div class="hero-content" id="heroContent">
+      <div class="hero-badge">▶ Сейчас популярно</div>
+      <h1 class="hero-title" id="heroTitle">Загрузка...</h1>
+      <div class="hero-meta">
+        <div class="hero-rating"><span>⭐</span><span id="heroRating"></span></div>
+        <span class="hero-year" id="heroYear"></span>
+        <span class="hero-genre" id="heroGenre"></span>
+        <span class="hero-duration" id="heroDuration"></span>
+      </div>
+      <p class="hero-desc" id="heroDesc"></p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="playHeroFilm()">▶ Смотреть сейчас</button>
+        <button class="btn-secondary" onclick="openHeroFilm()">ℹ️ Подробнее</button>
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">100+</div><div class="stat-label">Фильмов в каталоге</div></div>
+    <div class="stat-item"><div class="stat-num">4K</div><div class="stat-label">Качество видео</div></div>
+    <div class="stat-item"><div class="stat-num">500K+</div><div class="stat-label">Зрителей</div></div>
+    <div class="stat-item"><div class="stat-num">0₽</div><div class="stat-label">Абсолютно бесплатно</div></div>
+  </div>
+
+  <!-- TRENDING -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🔥 Тренды недели</h2>
+      <button class="see-all" onclick="showPage('catalog');setActiveNav(1)">Все фильмы →</button>
+    </div>
+    <div class="films-row large" id="trendingRow"></div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section" style="padding-top:0">
+    <div class="section-header">
+      <h2 class="section-title">🎯 Рекомендуем</h2>
+    </div>
+    <div class="featured-grid" id="featuredGrid"></div>
+  </section>
+
+  <!-- NEW -->
+  <section class="section" style="background:var(--bg2);margin:0">
+    <div class="section-header">
+      <h2 class="section-title">🆕 Новинки</h2>
+      <button class="see-all" onclick="showPage('new');setActiveNav(3)">Все новинки →</button>
+    </div>
+    <div class="films-row" id="newRow"></div>
+  </section>
+
+  <!-- TOP BY RATING -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🏆 Лучшие по рейтингу</h2>
+      <button class="see-all" onclick="showPage('top');setActiveNav(2)">Полный топ →</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px" id="topSplit">
+      <div class="top-list" id="topList"></div>
+      <div class="films-row" style="grid-template-columns:repeat(2,1fr)" id="topPosterGrid"></div>
+    </div>
+  </section>
+
+  <!-- GENRE BROWSE -->
+  <section class="section" style="background:var(--bg2);margin:0">
+    <div class="section-header">
+      <h2 class="section-title">🎭 По жанрам</h2>
+    </div>
+    <div class="genre-tabs" id="genreTabs"></div>
+    <div class="films-row" id="genreRow"></div>
+  </section>
+</div>
+
+<!-- CATALOG PAGE -->
+<div id="catalogPage" style="display:none">
+  <section id="catalogSection">
+    <div class="catalog-header">
+      <h1 class="catalog-title">Каталог фильмов</h1>
+      <p class="catalog-subtitle">Более 100 фильмов на любой вкус</p>
+    </div>
+    <div class="filters-bar">
+      <select class="filter-select" id="genreFilter" onchange="applyFilters()">
+        <option value="">Все жанры</option>
+      </select>
+      <select class="filter-select" id="yearFilter" onchange="applyFilters()">
+        <option value="">Все годы</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+        <option value="2022">2022</option>
+        <option value="2021">2021</option>
+        <option value="2020">2020</option>
+        <option value="2019">2019</option>
+        <option value="before">До 2019</option>
+      </select>
+      <select class="filter-select" id="sortFilter" onchange="applyFilters()">
+        <option value="rating">По рейтингу</option>
+        <option value="year">По году</option>
+        <option value="title">По названию</option>
+      </select>
+    </div>
+    <div id="catalogGrid"></div>
+    <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">Показать ещё</button>
+  </section>
+</div>
+
+<!-- TOP PAGE -->
+<div id="topPage" style="display:none">
+  <section style="padding:80px 5% 50px">
+    <div class="catalog-header">
+      <h1 class="catalog-title">🏆 Топ фильмов</h1>
+      <p class="catalog-subtitle">Лучшие фильмы всех времён по оценкам зрителей</p>
+    </div>
+    <div class="top-list" id="bigTopList" style="max-width:700px;margin:0 auto"></div>
+  </section>
+</div>
+
+<!-- NEW PAGE -->
+<div id="newPage" style="display:none">
+  <section style="padding:80px 5% 50px">
+    <div class="catalog-header">
+      <h1 class="catalog-title">🆕 Новинки</h1>
+      <p class="catalog-subtitle">Самые свежие фильмы 2023–2024 годов</p>
+    </div>
+    <div class="films-row large" id="newPageGrid"></div>
+  </section>
+</div>
+
+<!-- FILM MODAL -->
+<div id="modal">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-hero"><img id="modalBg" src="" alt=""></div>
+    <div class="modal-body">
+      <h1 class="modal-title" id="modalTitle"></h1>
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <button class="btn-primary" id="modalPlayBtn">▶ Смотреть</button>
+        <button class="btn-secondary" id="modalFavBtn">♡ В избранное</button>
+        <button class="btn-secondary" id="modalShareBtn" onclick="showToast('Ссылка скопирована!','success')">🔗 Поделиться</button>
+      </div>
+      <p class="modal-section-title">Актёры</p>
+      <div class="cast-grid" id="modalCast"></div>
+      <p class="modal-section-title">Отзывы</p>
+      <div class="reviews-list" id="modalReviews"></div>
+      <p class="modal-section-title">Похожие фильмы</p>
+      <div class="similar-row" id="modalSimilar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div id="player">
+  <button class="player-close" onclick="closePlayer()">✕</button>
+  <div class="player-title" id="playerTitle"></div>
+  <div class="video-container">
+    <div class="video-placeholder">
+      <img id="playerBg" src="" alt="">
+      <button class="play-big-btn" id="playBigBtn" onclick="startPlaying()">▶</button>
+      <div class="player-controls" id="playerControls" style="display:none">
+        <div class="progress-bar" onclick="seekVideo(event)">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="controls-row">
+          <div class="controls-left">
+            <button class="ctrl-btn" id="playPauseBtn" onclick="togglePlay()">⏸</button>
+            <button class="ctrl-btn" onclick="skip(-10)">⏮</button>
+            <button class="ctrl-btn" onclick="skip(10)">⏭</button>
+            <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+          </div>
+          <div class="controls-right">
+            <button class="ctrl-btn" onclick="toggleMute()">🔊</button>
+            <button class="ctrl-btn" onclick="toggleFullscreen()">⛶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal">
+  <div class="auth-backdrop" onclick="closeAuth()"></div>
+  <div class="auth-box">
+    <div class="auth-logo">🎬 КИНОЗАЛ</div>
+    <p class="auth-title" id="authTitle">Вход в аккаунт</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login',this)">Вход</button>
+      <button class="auth-tab" onclick="switchAuthTab('register',this)">Регистрация</button>
+    </div>
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="loginEmail" placeholder="example@mail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input class="form-input" type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <button class="form-submit" onclick="doLogin()">Войти</button>
+      <div class="auth-divider">или</div>
+      <button class="form-submit" style="background:rgba(255,255,255,0.08);color:var(--text)" onclick="doGuestLogin()">👤 Войти как гость</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Имя</label>
+        <input class="form-input" type="text" id="regName" placeholder="Ваше имя">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="regEmail" placeholder="example@mail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input class="form-input" type="password" id="regPass" placeholder="Минимум 6 символов">
+      </div>
+      <button class="form-submit" onclick="doRegister()">Создать аккаунт</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal">
+  <div class="profile-backdrop" onclick="closeProfile()"></div>
+  <div class="profile-box">
+    <button class="profile-close" onclick="closeProfile()">✕</button>
+    <div class="profile-header">
+      <div class="profile-avatar-big" id="profileAvatar">?</div>
+      <div class="profile-name-section">
+        <h2 id="profileName">Гость</h2>
+        <p id="profileEmail">Войдите для доступа к функциям</p>
+        <p style="color:var(--text2);font-size:0.8rem;margin-top:4px">❤️ <span id="profileFavCount">0</span> в избранном · 🕐 <span id="profileHistCount">0</span> просмотрено</p>
+      </div>
+    </div>
+    <div class="profile-content">
+      <div class="profile-tabs">
+        <button class="profile-tab active" onclick="switchProfileTab('fav',this)">❤️ Избранное</button>
+        <button class="profile-tab" onclick="switchProfileTab('history',this)">🕐 История</button>
+        <button class="profile-tab" onclick="switchProfileTab('settings',this)">⚙️ Настройки</button>
+      </div>
+      <div class="profile-tab-content active" id="tabFav">
+        <div class="fav-grid" id="favGrid"></div>
+      </div>
+      <div class="profile-tab-content" id="tabHistory">
+        <div class="history-grid" id="historyGrid"></div>
+      </div>
+      <div class="profile-tab-content" id="tabSettings">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)">
+            <span style="font-size:0.9rem;font-weight:600">🌓 Тёмная тема</span>
+            <button class="sort-btn active" onclick="toggleTheme()">Переключить</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)">
+            <span style="font-size:0.9rem;font-weight:600">🗑️ Очистить историю</span>
+            <button class="sort-btn" onclick="clearHistory()">Очистить</button>
+          </div>
+          <button class="btn-primary" style="width:100%;justify-content:center" onclick="logout()">Выйти из аккаунта</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Сообщение</span>
+</div>
+
+<!-- SCROLL TOP -->
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">🎬 КИНОЗАЛ</div>
+      <p>Лучший онлайн-кинотеатр с огромной коллекцией фильмов в высоком качестве. Смотри любимое кино в любое время и в любом месте.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Каталог</h4>
+      <a href="#" onclick="showPage('catalog')">Все фильмы</a>
+      <a href="#" onclick="showPage('new')">Новинки</a>
+      <a href="#" onclick="showPage('top')">Топ фильмов</a>
+      <a href="#">Сериалы</a>
+      <a href="#">Аниме</a>
+    </div>
+    <div class="footer-col">
+      <h4>Жанры</h4>
+      <a href="#">Боевик</a>
+      <a href="#">Комедия</a>
+      <a href="#">Драма</a>
+      <a href="#">Фантастика</a>
+      <a href="#">Ужасы</a>
+    </div>
+    <div class="footer-col">
+      <h4>Компания</h4>
+      <a href="#">О нас</a>
+      <a href="#">Контакты</a>
+      <a href="#">Реклама</a>
+      <a href="#">Правила</a>
+      <a href="#">Конфиденциальность</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 КИНОЗАЛ. Все права защищены.</p>
+    <div class="social-links">
+      <a class="social-btn" href="#" title="VK">VK</a>
+      <a class="social-btn" href="#" title="Telegram">TG</a>
+      <a class="social-btn" href="#" title="YouTube">YT</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+// DATA — 100+ FILMS
+// ============================================================
+const FILMS = [
+  {id:1,title:"Крёстный отец",year:1972,rating:9.2,genre:"Драма",genres:["Драма","Криминал"],desc:"История семьи Корлеоне — самой могущественной мафиозной династии Нью-Йорка. Эпическая сага о власти, преданности и семейных ценностях.",poster:"https://m.media-amazon.com/images/M/MV5BM2MyNjYxNmUtYTAwNi00MTYxLWJmNWYtYzZlODY3ZTk3OTFlXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/sY1S34973zA",duration:"175 мин",director:"Фрэнсис Форд Коппола",cast:["Марлон Брандо","Аль Пачино","Джеймс Каан","Роберт Дюваль","Дайан Китон"],reviews:[{user:"Михаил К.",stars:5,text:"Лучший фильм всех времён. Смотрел раз 20 и каждый раз открываю что-то новое."},{user:"Анна В.",stars:5,text:"Шедевр мирового кино. Марлон Брандо бесподобен."}],isNew:false,isTrending:true},
+  {id:2,title:"Побег из Шоушенка",year:1994,rating:9.3,genre:"Драма",genres:["Драма"],desc:"Несправедливо осуждённый банкир находит способы выжить и сохранить надежду в стенах тюрьмы Шоушенк.",poster:"https://m.media-amazon.com/images/M/MV5BNDE3ODcxYzMtY2YzZC00NmNlLWJiNDMtZDViZWM2MzIxZDYwXkEyXkFqcGdeQXVyNjAwNDUxODI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/PLl99DlL6b4",duration:"142 мин",director:"Фрэнк Дарабонт",cast:["Тим Роббинс","Морган Фримен","Боб Гантон","Клэнси Браун"],reviews:[{user:"Дмитрий Л.",stars:5,text:"Фильм о надежде и свободе. Невозможно смотреть без слёз."},{user:"Света О.",stars:5,text:"Классика навсегда."}],isNew:false,isTrending:true},
+  {id:3,title:"Тёмный рыцарь",year:2008,rating:9.0,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Бэтмен сталкивается с Джокером — безумным гением хаоса, который намерен уничтожить Готэм.",poster:"https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/EXeTwQWrcwY",duration:"152 мин",director:"Кристофер Нолан",cast:["Кристиан Бейл","Хит Леджер","Аарон Экхарт","Гэри Олдман","Мэгги Джилленхол"],reviews:[{user:"Алексей П.",stars:5,text:"Хит Леджер — лучший злодей в истории кино. Незабываемо!"},{user:"Наталья С.",stars:4,text:"Грандиозный блокбастер, пересмотрела уже 5 раз."}],isNew:false,isTrending:true},
+  {id:4,title:"Начало",year:2010,rating:8.8,genre:"Фантастика",genres:["Фантастика","Боевик"],desc:"Вор, умеющий проникать в сны людей, получает задание имплантировать идею в разум цели.",poster:"https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/YoHD9XEInc0",duration:"148 мин",director:"Кристофер Нолан",cast:["Леонардо ДиКаприо","Джозеф Гордон-Левитт","Эллен Пейдж","Кен Ватанабе"],reviews:[{user:"Игорь Р.",stars:5,text:"Нолан сделал невозможное — заставил аудиторию думать во время блокбастера."},{user:"Маша Ф.",stars:5,text:"Смотрела три раза и каждый раз нахожу новый смысл!"}],isNew:false,isTrending:true},
+  {id:5,title:"Список Шиндлера",year:1993,rating:9.0,genre:"История",genres:["История","Драма"],desc:"Немецкий бизнесмен Оскар Шиндлер во время Второй мировой войны спасает жизни более тысячи евреев.",poster:"https://m.media-amazon.com/images/M/MV5BNDE4OTU5OTAtZjZiNy00ZThkLTlmMDgtNzM3MDhjZTE1NjQ4XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/gG22XNhtnoY",duration:"195 мин",director:"Стивен Спилберг",cast:["Лайам Нисон","Бен Кингсли","Ральф Файнс"],reviews:[{user:"Владимир Т.",stars:5,text:"Невозможно смотреть без слёз. Великое кино о человечности."},{user:"Ольга Н.",stars:5,text:"Обязателен к просмотру каждому."}],isNew:false,isTrending:false},
+  {id:6,title:"Интерстеллар",year:2014,rating:8.7,genre:"Фантастика",genres:["Фантастика","Драма"],desc:"Группа астронавтов путешествует через червоточину в поисках нового дома для человечества.",poster:"https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/zSWdZVtXT7E",duration:"169 мин",director:"Кристофер Нолан",cast:["Мэттью Макконахи","Энн Хэтэуэй","Джессика Честейн","Майкл Кейн"],reviews:[{user:"Евгений М.",stars:5,text:"Лучшая фантастика последних лет. Музыка Циммера — отдельный шедевр."},{user:"Катя Б.",stars:4,text:"Сложно, но невероятно красиво."}],isNew:false,isTrending:true},
+  {id:7,title:"Форрест Гамп",year:1994,rating:8.8,genre:"Драма",genres:["Драма","Комедия"],desc:"История жизни простого человека из Алабамы, который невольно оказывается участником ключевых событий Америки 20 века.",poster:"https://m.media-amazon.com/images/M/MV5BNWIwODRlZTUtY2U3ZS00Yzg1LWJhNzYtMmZiYmEyNmU1NjMzXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/bLvqoHBptjg",duration:"142 мин",director:"Роберт Земекис",cast:["Том Хэнкс","Робин Райт","Гэри Синиз","Сэлли Филд"],reviews:[{user:"Ирина В.",stars:5,text:"Жизнеутверждающий фильм на все времена. Том Хэнкс бесподобен."},{user:"Николай К.",stars:5,text:"Смотрю каждый год. Никогда не надоедает."}],isNew:false,isTrending:false},
+  {id:8,title:"Бойцовский клуб",year:1999,rating:8.8,genre:"Триллер",genres:["Триллер","Драма"],desc:"Клерк и харизматичный торговец мылом создают подпольный бойцовский клуб, который перерастает в нечто большее.",poster:"https://m.media-amazon.com/images/M/MV5BMmEzNTkxYjQtZTc0MC00YTVjLTg5ZTEtZWMwOWVlYzY0NWIwXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/qtRKdVHc-cE",duration:"139 мин",director:"Дэвид Финчер",cast:["Брэд Питт","Эдвард Нортон","Хелена Бонэм Картер"],reviews:[{user:"Роман Г.",stars:5,text:"Не говори о бойцовском клубе. Гениальный поворот в конце!"},{user:"Таня Л.",stars:4,text:"Переосмыслила своё отношение к жизни после просмотра."}],isNew:false,isTrending:false},
+  {id:9,title:"Матрица",year:1999,rating:8.7,genre:"Фантастика",genres:["Фантастика","Боевик"],desc:"Программист Нео обнаруживает, что привычный мир — лишь симуляция, созданная машинами для контроля над людьми.",poster:"https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVlLTM5YTUtZmFmNThlMzliNmVlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/vKQi3bBA1y8",duration:"136 мин",director:"Лана и Лилли Вачовски",cast:["Киану Ривз","Лоренс Фишбёрн","Кэрри-Энн Мосс","Хьюго Уивинг"],reviews:[{user:"Артём С.",stars:5,text:"Изменило моё мировоззрение. Красная или синяя таблетка?"},{user:"Кристина П.",stars:5,text:"Визуально опередило своё время."}],isNew:false,isTrending:true},
+  {id:10,title:"Властелин колец: Возвращение короля",year:2003,rating:8.9,genre:"Фэнтези",genres:["Фэнтези","Приключения"],desc:"Финальная битва за Средиземье. Фродо и Сэм приближаются к Мордору, чтобы уничтожить Кольцо Всевластья.",poster:"https://m.media-amazon.com/images/M/MV5BNzA5ZDJhZWMtY2FlMC00NGJiLTk4NzItZTRmYTdlY2IxYTVmXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/r5X-hFf6Bwo",duration:"201 мин",director:"Питер Джексон",cast:["Элайджа Вуд","Вигго Мортенсен","Иэн Маккеллен","Орландо Блум"],reviews:[{user:"Максим В.",stars:5,text:"Грандиозное завершение грандиозной трилогии."},{user:"Лена Ш.",stars:5,text:"Джексон создал волшебный мир, в который хочется возвращаться."}],isNew:false,isTrending:false},
+  {id:11,title:"Авengers: Финал",year:2019,rating:8.4,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Оставшиеся герои делают отчаянную попытку повернуть время вспять после катастрофических событий.",poster:"https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/TcMBFSGVi1c",duration:"181 мин",director:"Братья Руссо",cast:["Роберт Дауни мл.","Крис Эванс","Скарлетт Йоханссон","Марк Руффало"],reviews:[{user:"Виктор А.",stars:5,text:"Эпичный финал. Плакал несколько раз."},{user:"Жанна М.",stars:4,text:"Масштаб невероятный!"}],isNew:false,isTrending:true},
+  {id:12,title:"Джокер",year:2019,rating:8.4,genre:"Драма",genres:["Драма","Триллер"],desc:"История о превращении неудачливого комика в самого известного злодея Готэм-сити.",poster:"https://m.media-amazon.com/images/M/MV5BNGVjNWI4ZGUtNzE0MS00YTJmLWE0ZDctN2ZiYTk2YmI3NTYyXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/zAGVQLHvwOY",duration:"122 мин",director:"Тодд Филлипс",cast:["Хоакин Феникс","Роберт Де Ниро","Зази Битц"],reviews:[{user:"Андрей Т.",stars:5,text:"Феникс невероятен. Оскар заслужен на 100%."},{user:"Алиса Н.",stars:5,text:"Тяжело, но это великое кино."}],isNew:false,isTrending:true},
+  {id:13,title:"Паразиты",year:2019,rating:8.5,genre:"Триллер",genres:["Триллер","Драма"],desc:"Семья бедняков проникает в дом богатой семьи, постепенно вытесняя всех слуг.",poster:"https://m.media-amazon.com/images/M/MV5BYWZjMjk3ZTItODQ2ZC00NTY5LWE0ZDYtZTI3MjcwN2Q5NTVkXkEyXkFqcGdeQXVyODk4OTc3MTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/5xH0HfJHsaY",duration:"132 мин",director:"Пон Чжун Хо",cast:["Чхве У Щик","Ли Сон Гюн","Чан Хе Джин"],reviews:[{user:"Марина Б.",stars:5,text:"Первый корейский фильм, получивший «Оскар» за лучший фильм. Заслуженно!"},{user:"Пётр С.",stars:5,text:"Умный, напряжённый и неожиданный."}],isNew:false,isTrending:false},
+  {id:14,title:"Опpenheimer",year:2023,rating:8.5,genre:"Биография",genres:["Биография","История","Драма"],desc:"Биографический эпос о создателе атомной бомбы Роберте Оппенгеймере и его нравственных дилеммах.",poster:"https://m.media-amazon.com/images/M/MV5BMDBmYTZjNjUtN2M1MS00MTQ2LTk2ODgtNzc2M2QyZGE5NTVjXkEyXkFqcGdeQXVyNzAwMjU2MTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/uYPbbksJxIg",duration:"180 мин",director:"Кристофер Нолан",cast:["Киллиан Мёрфи","Эмили Блант","Мэтт Дэймон","Роберт Дауни мл."],reviews:[{user:"Сергей В.",stars:5,text:"Нолан снова превзошёл себя. Киллиан Мёрфи — потрясающий актёр."},{user:"Тоня К.",stars:5,text:"3 часа пролетели незаметно."}],isNew:true,isTrending:true},
+  {id:15,title:"Барби",year:2023,rating:6.9,genre:"Комедия",genres:["Комедия","Фэнтези"],desc:"Барби и Кен отправляются в реальный мир, чтобы разобраться в смысле жизни.",poster:"https://m.media-amazon.com/images/M/MV5BNjU3N2QxNzYtMjk1NC00MTc4LTk1NTQtMmUxNTljM2I0NDA5XkEyXkFqcGdeQXVyODE5NzE3OTE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/pBk4NYhWNMM",duration:"114 мин",director:"Грета Гервиг",cast:["Марго Робби","Райан Гослинг","Америка Феррера"],reviews:[{user:"Катя О.",stars:4,text:"Неожиданно умный и смешной фильм с феминистским посланием."},{user:"Петя М.",stars:3,text:"Красочно и забавно, хотя и не для всех."}],isNew:true,isTrending:true},
+  {id:16,title:"Дюна",year:2021,rating:8.0,genre:"Фантастика",genres:["Фантастика","Приключения"],desc:"Молодой аристократ Пол Атрейдес отправляется на опасную планету Арракис — единственный источник ценного вещества во вселенной.",poster:"https://m.media-amazon.com/images/M/MV5BN2FjNmEyNWMtYzM0ZS00NjIyLTg5YzYtYThlMGVjNzE1OGViXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/n9xhJrPXop4",duration:"155 мин",director:"Дени Вильнёв",cast:["Тимоти Шаламе","Зендея","Оскар Айзек","Джош Бролин"],reviews:[{user:"Артём Г.",stars:5,text:"Визуальный шедевр. Вильнёв — гений."},{user:"Вика С.",stars:4,text:"Эпично и атмосферно!"}],isNew:false,isTrending:true},
+  {id:17,title:"Дюна: Часть вторая",year:2024,rating:8.7,genre:"Фантастика",genres:["Фантастика","Приключения"],desc:"Пол Атрейдес объединяется с фрименами Арракиса, чтобы начать священную войну против захватчиков.",poster:"https://m.media-amazon.com/images/M/MV5BN2QyZGU4ZDctOWMzMy00NTc5LThlOGQtOGY5ZDhhNWRjN2M3XkEyXkFqcGdeQXVyMDM2NDM2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/Way9Dexny3w",duration:"166 мин",director:"Дени Вильнёв",cast:["Тимоти Шаламе","Зендея","Флоренс Пью","Остин Батлер"],reviews:[{user:"Денис Л.",stars:5,text:"Превзошло первую часть! Грандиозное завершение дилогии."},{user:"Аня К.",stars:5,text:"Зендея просто великолепна."}],isNew:true,isTrending:true},
+  {id:18,title:"Гладиатор",year:2000,rating:8.5,genre:"Боевик",genres:["Боевик","История"],desc:"Полководец Максимус, преданный императором, становится гладиатором и жаждет мести.",poster:"https://m.media-amazon.com/images/M/MV5BMDliMmNhNDEtODUyOS00MjNlLTgxODEtN2U3NzIxMGVkZTA1L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/owK1qxDselE",duration:"155 мин",director:"Ридли Скотт",cast:["Рассел Кроу","Хоакин Феникс","Конни Нильсен"],reviews:[{user:"Иван Р.",stars:5,text:"МЫ — РАЗВЛЕКАТЕЛЬНОЕ ЗРЕЛИЩЕ! Культовая фраза из культового фильма."},{user:"Жанна Г.",stars:4,text:"Незабываемо."}],isNew:false,isTrending:false},
+  {id:19,title:"Волк с Уолл-стрит",year:2013,rating:8.2,genre:"Комедия",genres:["Комедия","Биография"],desc:"Основанная на реальных событиях история брокера Джордана Белфорта и его жизни без тормозов.",poster:"https://m.media-amazon.com/images/M/MV5BMjIxMjgxNTk0MF5BMl5BanBnXkFtZTgwNjIyOTg2MDE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/iszwuX1AK6A",duration:"180 мин",director:"Мартин Скорсезе",cast:["Леонардо ДиКаприо","Джона Хилл","Марго Робби"],reviews:[{user:"Паша Ф.",stars:4,text:"3 часа смеха и безумия. ДиКаприо в лучшей форме."},{user:"Маша Л.",stars:5,text:"Безудержная энергия!"}],isNew:false,isTrending:false},
+  {id:20,title:"Отступники",year:2006,rating:8.5,genre:"Криминал",genres:["Криминал","Триллер"],desc:"Полицейский под прикрытием и мафиозный информатор стараются раскрыть друг друга.",poster:"https://m.media-amazon.com/images/M/MV5BMTI1MTY2OTIxNV5BMl5BanBnXkFtZTYwNjQ4NjY3._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/SGWmSCZKjw0",duration:"151 мин",director:"Мартин Скорсезе",cast:["Леонардо ДиКаприо","Мэтт Дэймон","Джек Николсон","Марк Уолберг"],reviews:[{user:"Дима Н.",stars:5,text:"Мастерски сделанный триллер. Концовка убивает!"},{user:"Настя В.",stars:5,text:"Скорсезе — гений."}],isNew:false,isTrending:false},
+  {id:21,title:"Криминальное чтиво",year:1994,rating:8.9,genre:"Криминал",genres:["Криминал","Комедия"],desc:"Переплетённые истории убийц, боксёра и гангстера в стиле чёрной комедии Тарантино.",poster:"https://m.media-amazon.com/images/M/MV5BNGNhMDIzZTUtNTBlZi00MTRlLWFjM2ItYzViMjE3YzI5MjljXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/s7EdQ4FqbhY",duration:"154 мин",director:"Квентин Тарантино",cast:["Джон Траволта","Сэмюэл Л. Джексон","Умо Турман","Брюс Уиллис"],reviews:[{user:"Антон Б.",stars:5,text:"Тарантино перевернул кинематограф. Культовое кино."},{user:"Оля С.",stars:5,text:"Нелинейный нарратив — это гениально!"}],isNew:false,isTrending:false},
+  {id:22,title:"Леон",year:1994,rating:8.5,genre:"Боевик",genres:["Боевик","Триллер"],desc:"Профессиональный убийца берёт под защиту девочку, чью семью уничтожил коррумпированный полицейский.",poster:"https://m.media-amazon.com/images/M/MV5BODk3YjU1OTgtYjZlZC00MDY3LWFjOGMtOTQ5ODk1ZGFkZTYzXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/RFumyK7k1h8",duration:"110 мин",director:"Люк Бессон",cast:["Жан Рено","Натали Портман","Гэри Олдман"],reviews:[{user:"Глеб Т.",stars:5,text:"Натали Портман в 13 лет уже была гениальной актрисой."},{user:"Света К.",stars:5,text:"Лучший фильм Бессона."}],isNew:false,isTrending:false},
+  {id:23,title:"Зелёная миля",year:1999,rating:8.6,genre:"Драма",genres:["Драма","Мистика"],desc:"Охранник в тюрьме смертников встречает заключённого с таинственными сверхъестественными способностями.",poster:"https://m.media-amazon.com/images/M/MV5BMTUxMzQyNjA5MF5BMl5BanBnXkFtZTYwOTU2NTY3._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/Ki4haFrqSrw",duration:"189 мин",director:"Фрэнк Дарабонт",cast:["Том Хэнкс","Майкл Кларк Дункан","Дэвид Морс"],reviews:[{user:"Женя С.",stars:5,text:"Рыдал как ребёнок. Невероятно трогательно."},{user:"Лена П.",stars:5,text:"Один из лучших фильмов Тома Хэнкса."}],isNew:false,isTrending:false},
+  {id:24,title:"Молчание ягнят",year:1991,rating:8.6,genre:"Триллер",genres:["Триллер","Ужасы"],desc:"Агент ФБР просит помощи у серийного убийцы Ганнибала Лектера, чтобы поймать другого маньяка.",poster:"https://m.media-amazon.com/images/M/MV5BNjNhZTk0ZmEtNjJhMi00YzFlLWE1MmEtYzM1M2ZmMGMwMTU4XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/W6Mm8Sbe__o",duration:"118 мин",director:"Джонатан Демм",cast:["Джоди Фостер","Энтони Хопкинс","Скотт Гленн"],reviews:[{user:"Рита П.",stars:5,text:"Хопкинс в роли Лектера — страшно и восхитительно одновременно."},{user:"Борис К.",stars:5,text:"Психологический шедевр."}],isNew:false,isTrending:false},
+  {id:25,title:"Сияние",year:1980,rating:8.4,genre:"Ужасы",genres:["Ужасы","Триллер"],desc:"Писатель с семьёй становится смотрителем пустующего отеля в горах. Постепенно он сходит с ума.",poster:"https://m.media-amazon.com/images/M/MV5BZWFlYmY2MGItZjVkYy00MGExLWFhMGItOGZhZjI4ZGM4ZjZlXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/S014oGZiSdI",duration:"146 мин",director:"Стэнли Кубрик",cast:["Джек Николсон","Шелли Дювалль","Дэнни Ллойд"],reviews:[{user:"Коля Р.",stars:5,text:"ЗДЕСЬ ДЖОННИ! Кубрик создал канон хоррора."},{user:"Вика Т.",stars:4,text:"Смотрела в одиночестве. Больше не буду."}],isNew:false,isTrending:false},
+  {id:26,title:"Унесённые призраками",year:2001,rating:8.6,genre:"Аниме",genres:["Аниме","Фэнтези"],desc:"Девочка Тихиро попадает в волшебный мир духов и должна спасти своих превращённых в животных родителей.",poster:"https://m.media-amazon.com/images/M/MV5BMjlmZmI5MDctNDE2YS00YWE0LWE5ZWItZDBhYWQ0NTcxNWRhXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/ByXuk9QqQkk",duration:"125 мин",director:"Хаяо Миядзаки",cast:["Дайсукэ Гори","Сусуму Цудзи","Ю Аои"],reviews:[{user:"Юля Н.",stars:5,text:"Лучший мультфильм Миядзаки и один из лучших в истории!"},{user:"Лёша В.",stars:5,text:"Волшебно. Просто волшебно."}],isNew:false,isTrending:false},
+  {id:27,title:"Аватар",year:2009,rating:7.9,genre:"Фантастика",genres:["Фантастика","Приключения"],desc:"Парализованный морпех отправляется на планету Пандора, где влюбляется в мир коренных жителей.",poster:"https://m.media-amazon.com/images/M/MV5BNjA3NGExZDktNDlhZC00NjYyLTgwNmUtZWUzNDYwMmE4YzZlXkEyXkFqcGdeQXVyMTM1NjM2ODg1._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/5PSNL1qE6VY",duration:"162 мин",director:"Джеймс Кэмерон",cast:["Сэм Уортингтон","Зои Салдана","Сигурни Уивер","Стивен Лэнг"],reviews:[{user:"Костя Д.",stars:4,text:"Визуально на голову выше всего. Сюжет простой, но захватывающий."},{user:"Таня В.",stars:4,text:"Пандора прекрасна."}],isNew:false,isTrending:false},
+  {id:28,title:"Логан",year:2017,rating:8.1,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Стареющий Логан заботится о слабеющем Чарльзе Ксавьере и встречает девочку с мутантными силами.",poster:"https://m.media-amazon.com/images/M/MV5BYzc5MTU4N2EtYTkyMi00NjdhLTg3NWEtMDI4ZDY5YjgzNzU3XkEyXkFqcGdeQXVyNjc1NTYyMjg@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/Div0iP65aZo",duration:"137 мин",director:"Джеймс Мэнголд",cast:["Хью Джекман","Патрик Стюарт","Дафне Кин"],reviews:[{user:"Ваня С.",stars:5,text:"Пронзительный и взрослый супергеройский фильм. Хью Джекман — лучший."},{user:"Поля Н.",stars:5,text:"Плакала в конце."}],isNew:false,isTrending:false},
+  {id:29,title:"1917",year:2019,rating:8.3,genre:"Война",genres:["Война","Драма"],desc:"Двое молодых солдат должны пересечь вражескую территорию, чтобы доставить критически важное сообщение.",poster:"https://m.media-amazon.com/images/M/MV5BOTdmNTFjNDEtNzg0My00ZjkxLTg1ZDAtZTdkMDc2ZmFiNWQ1XkEyXkFqcGdeQXVyNTAzNzgwNTg@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/YqNYrYUiMfg",duration:"119 мин",director:"Сэм Мендес",cast:["Джордж Маккей","Дин-Чарльз Чепмен","Марк Стронг"],reviews:[{user:"Федя Т.",stars:5,text:"Снято одним кадром! Технически невероятный фильм."},{user:"Даша К.",stars:5,text:"Захватывает с первой до последней минуты."}],isNew:false,isTrending:false},
+  {id:30,title:"Лоуренс Аравийский",year:1962,rating:8.3,genre:"Биография",genres:["Биография","Приключения"],desc:"Биографический эпос о британском офицере Томасе Эдварде Лоуренсе и его роли в арабском восстании.",poster:"https://m.media-amazon.com/images/M/MV5BYWY5ZjhjNGYtZmI2Ny00ODM0LWFkNzgtZmI1YzA2N2MxMzA0XkEyXkFqcGdeQXVyNjUwNzk3NDc@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/gQ-S8GUMJDQ",duration:"228 мин",director:"Дэвид Лин",cast:["Питер О'Тул","Алек Гиннесс","Энтони Куинн"],reviews:[{user:"Виктор Г.",stars:5,text:"Эпос эпосов. Смотрел на большом экране — незабываемо!"},{user:"Таня М.",stars:4,text:"Длинный, но каждая минута стоит того."}],isNew:false,isTrending:false},
+  {id:31,title:"Зодиак",year:2007,rating:7.7,genre:"Криминал",genres:["Криминал","Триллер"],desc:"Детективы и журналист разыскивают серийного убийцу Зодиак в Сан-Франциско конца 60-х.",poster:"https://m.media-amazon.com/images/M/MV5BZDZjMmQ4YjctNzZlZC00NjMzLThjZDEtNTM0NDI0OWNiYWFjXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/i-dJPoSlPfU",duration:"157 мин",director:"Дэвид Финчер",cast:["Джейк Джилленхол","Роберт Дауни мл.","Марк Руффало"],reviews:[{user:"Олег С.",stars:5,text:"Атмосферный и подробный. Финчер мастерски держит напряжение."},{user:"Аня Л.",stars:4,text:"Медленный, но завораживающий."}],isNew:false,isTrending:false},
+  {id:32,title:"Достать ножи",year:2019,rating:7.9,genre:"Детектив",genres:["Детектив","Комедия"],desc:"Известный детектив расследует загадочную гибель известного писателя детективов.",poster:"https://m.media-amazon.com/images/M/MV5BMGZlNTY1ZWUtYTMzNC00NjMyLWIzNjEtZTQ4ZmYyMjY0Y2ZjXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/qGqiHJTsRkQ",duration:"130 мин",director:"Райан Джонсон",cast:["Даниэль Крейг","Крис Эванс","Ана де Армас","Кристофер Пламмер"],reviews:[{user:"Соня П.",stars:4,text:"Отличный современный детектив в духе Агаты Кристи."},{user:"Миша Д.",stars:4,text:"Неожиданные повороты и прекрасный актёрский состав."}],isNew:false,isTrending:false},
+  {id:33,title:"Ла-Ла Ленд",year:2016,rating:8.0,genre:"Мелодрама",genres:["Мелодрама","Мюзикл"],desc:"История любви между джазовым музыкантом и начинающей актрисой в Лос-Анджелесе.",poster:"https://m.media-amazon.com/images/M/MV5BY2Q0ZWFiZWMtMzhlNi00ZjZkLWJjNmUtMWZhYzQzYjIwMGZmXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/0pdqf4P9MB8",duration:"128 мин",director:"Дэмьен Шазель",cast:["Эмма Стоун","Райан Гослинг","Джон Ледженд"],reviews:[{user:"Наташа О.",stars:5,text:"Пронзительная история о мечтах и жертвах. Визуальный праздник."},{user:"Кирилл Б.",stars:4,text:"Концовка разбила сердце."}],isNew:false,isTrending:false},
+  {id:34,title:"Мстители: Война бесконечности",year:2018,rating:8.4,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Танос собирает камни бесконечности. Все герои Marvel объединяются, чтобы остановить его.",poster:"https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNjIyNzU4MTI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/6ZfuNTqbHE8",duration:"149 мин",director:"Братья Руссо",cast:["Роберт Дауни мл.","Крис Эванс","Тор Хемсворт","Джош Бролин"],reviews:[{user:"Слава Д.",stars:5,text:"Эпичнее не бывает! Концовка шокировала весь зал."},{user:"Тоня Р.",stars:4,text:"Грандиозное зрелище."}],isNew:false,isTrending:false},
+  {id:35,title:"Жизнь Пи",year:2012,rating:7.9,genre:"Приключения",genres:["Приключения","Драма"],desc:"Юноша выживает на спасательной шлюпке в Тихом океане вместе с бенгальским тигром.",poster:"https://m.media-amazon.com/images/M/MV5BMTMwMTIxNzMxMl5BMl5BanBnXkFtZTcwNjM3NTc0OA@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/1Jli_wtU83c",duration:"127 мин",director:"Энг Ли",cast:["Сурадж Шарма","Ирфан Хан","Рafe Spall"],reviews:[{user:"Петя В.",stars:5,text:"Визуально самый красивый фильм последних лет."},{user:"Аля Б.",stars:4,text:"Философский и завораживающий."}],isNew:false,isTrending:false},
+  {id:36,title:"Тайная жизнь Уолтера Митти",year:2013,rating:7.3,genre:"Приключения",genres:["Приключения","Комедия"],desc:"Скучный сотрудник журнала отправляется в невероятное приключение по всему миру.",poster:"https://m.media-amazon.com/images/M/MV5BMjA3NzkxOTkxMF5BMl5BanBnXkFtZTgwNDI2ODk5MTE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/kkAi4MJq680",duration:"114 мин",director:"Бен Стиллер",cast:["Бен Стиллер","Кристен Уиг","Шон Пенн"],reviews:[{user:"Гена Ф.",stars:4,text:"Вдохновляющий фильм о том, как важно жить, а не мечтать."},{user:"Лиза Т.",stars:4,text:"Красивая картинка и добрая история."}],isNew:false,isTrending:false},
+  {id:37,title:"Ярость",year:2014,rating:7.6,genre:"Война",genres:["Война","Боевик"],desc:"Командир танка ведёт свой экипаж в глубь Германии в последние дни Второй мировой войны.",poster:"https://m.media-amazon.com/images/M/MV5BiOWQ5ZDMzMjQtMDk5Mi00YjFlLWI2ODMtNTA5NTU1NmFhNTNhXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/I8o5KFcsFKs",duration:"134 мин",director:"Дэвид Эйр",cast:["Брэд Питт","Шайа ЛаБаф","Логан Лерман"],reviews:[{user:"Толя М.",stars:4,text:"Жестокий и честный взгляд на войну."},{user:"Ася С.",stars:4,text:"Напряжённый и реалистичный."}],isNew:false,isTrending:false},
+  {id:38,title:"Гравитация",year:2013,rating:7.7,genre:"Фантастика",genres:["Фантастика","Триллер"],desc:"Астронавты оказываются в открытом космосе после разрушения их корабля и должны найти способ выжить.",poster:"https://m.media-amazon.com/images/M/MV5BNjE5MzYwMzYxMF5BMl5BanBnXkFtZTcwOTU4NTc4OA@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/OiTiKOy59o4",duration:"91 мин",director:"Альфонсо Куарон",cast:["Сандра Буллок","Джордж Клуни"],reviews:[{user:"Лена Г.",stars:4,text:"Захватывает дух! Особенно в кино IMAX."},{user:"Костя Н.",stars:4,text:"Технически безупречно."}],isNew:false,isTrending:false},
+  {id:39,title:"Бегущий по лезвию 2049",year:2017,rating:8.0,genre:"Фантастика",genres:["Фантастика","Триллер"],desc:"Молодой блейд-раннер обнаруживает тайну, которая может разрушить существующее общество.",poster:"https://m.media-amazon.com/images/M/MV5BNzA1Njg4NzYxOV5BMl5BanBnXkFtZTgwODk5NjU3MzI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/haAVnXiEoSc",duration:"164 мин",director:"Дени Вильнёв",cast:["Райан Гослинг","Харрисон Форд","Ана де Армас"],reviews:[{user:"Стас В.",stars:5,text:"Медитативный и потрясающий. Деакинс заслуженно взял Оскар."},{user:"Оля Г.",stars:4,text:"Наследник оригинала на все 100%."}],isNew:false,isTrending:false},
+  {id:40,title:"Помни",year:2000,rating:8.4,genre:"Триллер",genres:["Триллер","Детектив"],desc:"Человек с кратковременной амнезией ищет убийцу своей жены, полагаясь только на татуировки и фотографии.",poster:"https://m.media-amazon.com/images/M/MV5BZTcyNjk1MjgtOWI3ZC00YzU0LWE0ZDAtNTBmZWY5ODE4ZDJkXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/0vS0E9bBSL0",duration:"113 мин",director:"Кристофер Нолан",cast:["Гай Пирс","Кэри-Энн Мосс","Джо Пантолиано"],reviews:[{user:"Лёня С.",stars:5,text:"Нелинейная структура — это гениально. До сих пор обсуждаем с друзьями."},{user:"Яша Б.",stars:5,text:"Первый фильм Нолана, который меня сразил."}],isNew:false,isTrending:false},
+  {id:41,title:"Зеркало",year:1975,rating:8.1,genre:"Драма",genres:["Драма","Арт-хаус"],desc:"Автобиографический фильм Тарковского — воспоминания, сны и реальность переплетаются воедино.",poster:"https://m.media-amazon.com/images/M/MV5BOTI4NTNhZDMtMWNkZi00MTRmLTkzNDMtODk4ZGFmMzgxYzhkXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/ARq9XsSOQ6I",duration:"107 мин",director:"Андрей Тарковский",cast:["Маргарита Терехова","Филип Янковский","Игнат Данильцев"],reviews:[{user:"Проф. Алексеев",stars:5,text:"Вершина мирового арт-кино. Тарковский видел мир иначе."},{user:"Вера Н.",stars:4,text:"Сложно, но невероятно красиво."}],isNew:false,isTrending:false},
+  {id:42,title:"Андрей Рублёв",year:1966,rating:8.1,genre:"История",genres:["История","Драма"],desc:"Биографический фильм о великом русском иконописце 15 века в эпоху войн и татарских нашествий.",poster:"https://m.media-amazon.com/images/M/MV5BMzE5YjI5NjAtNjZiMS00OWI5LThiY2QtNTk5NmM2NDg4ZjM4XkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/U2KbMpOZEJ0",duration:"205 мин",director:"Андрей Тарковский",cast:["Анатолий Солоницын","Иван Лапиков","Николай Гринько"],reviews:[{user:"Кирилл А.",stars:5,text:"Монументальное произведение. Тарковский — величайший кинорежиссёр."},{user:"Нина В.",stars:4,text:"Обязателен для каждого киномана."}],isNew:false,isTrending:false},
+  {id:43,title:"Брат",year:1997,rating:8.1,genre:"Криминал",genres:["Криминал","Боевик"],desc:"Молодой солдат приезжает в Петербург к брату и оказывается втянут в криминальный мир.",poster:"https://m.media-amazon.com/images/M/MV5BYzlkMjBhOWEtMTA1ZS00N2IzLTkxNjUtZmIxZmRkY2RhNDRhXkEyXkFqcGdeQXVyNDUzOTQ5MjY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/m7b8JB0CZBU",duration:"100 мин",director:"Алексей Балабанов",cast:["Сергей Бодров мл.","Виктор Сухоруков","Светлана Письниченко"],reviews:[{user:"Женя К.",stars:5,text:"Культовое российское кино. Данила Багров — символ целого поколения."},{user:"Рома Б.",stars:5,text:"В чём сила, брат?"}],isNew:false,isTrending:false},
+  {id:44,title:"Сталкер",year:1979,rating:8.2,genre:"Фантастика",genres:["Фантастика","Арт-хаус"],desc:"Трое мужчин путешествуют через таинственную Зону к легендарной Комнате, где исполняются желания.",poster:"https://m.media-amazon.com/images/M/MV5BMDExYWIzOTUtMzFjNS00OGFiLTk3MGUtZmVlYmFiNjJiMWZlXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/Q3FGerFtFJU",duration:"163 мин",director:"Андрей Тарковский",cast:["Александр Кайдановский","Анатолий Солоницын","Николай Гринько"],reviews:[{user:"Лев В.",stars:5,text:"Философский шедевр. Каждый кадр — это отдельное произведение искусства."},{user:"Ира Н.",stars:4,text:"Требует медитативного настроения и терпения."}],isNew:false,isTrending:false},
+  {id:45,title:"Назад в будущее",year:1985,rating:8.5,genre:"Фантастика",genres:["Фантастика","Комедия"],desc:"Подросток Марти Макфлай случайно попадает в 1955 год на машине времени своего друга — профессора Брауна.",poster:"https://m.media-amazon.com/images/M/MV5BZmU0M2Y1OGUtZjIxNi00ZjBkLTg1MjgtOWIyNThiZWIwYjRiXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/qvsgGtivCgs",duration:"116 мин",director:"Роберт Земекис",cast:["Майкл Дж. Фокс","Кристофер Ллойд","Лиа Томпсон"],reviews:[{user:"Кеша П.",stars:5,text:"Вечная классика! Пересматриваю каждый год."},{user:"Маша К.",stars:5,text:"Идеальный развлекательный фильм для всей семьи."}],isNew:false,isTrending:false},
+  {id:46,title:"Принцесса Мононоке",year:1997,rating:8.3,genre:"Аниме",genres:["Аниме","Фэнтези"],desc:"Молодой принц оказывается втянут в войну между духами леса и людьми, захватывающими их земли.",poster:"https://m.media-amazon.com/images/M/MV5BNGIzY2IzODQtNThmMi00ZDE4LWI5YzAtNzNlZTM1ZjYyYjUyXkEyXkFqcGdeQXVyODEzNjM5OTQ@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/4OiMOHRDs14",duration:"134 мин",director:"Хаяо Миядзаки",cast:["Ёдзи Маки","Юрико Исида","Юко Танака"],reviews:[{user:"Ника Д.",stars:5,text:"Миядзаки создал шедевр об экологии и сосуществовании."},{user:"Вася Н.",stars:5,text:"Лучший аниме-фильм вместе с Унесёнными призраками."}],isNew:false,isTrending:false},
+  {id:47,title:"Прошлой ночью в Нью-Йорке",year:2023,rating:7.5,genre:"Триллер",genres:["Триллер","Мистика"],desc:"Молодой дизайнер снимает квартиру в Лондоне и начинает видеть странные видения из прошлого её жительницы.",poster:"https://m.media-amazon.com/images/M/MV5BNzFhNzBhYzgtNWZhMC00NjIwLWFhZjItZWQzYjM5N2M4NTE5XkEyXkFqcGdeQXVyNjY1MTg4Mzc@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/vCch61tVNVA",duration:"116 мин",director:"Эдгар Райт",cast:["Томасин Маккензи","Аня Тейлор-Джой","Мэтт Смит"],reviews:[{user:"Алёша Б.",stars:4,text:"Стильный и атмосферный триллер с отличным саундтреком."},{user:"Лиза П.",stars:3,text:"Красиво, но местами предсказуемо."}],isNew:true,isTrending:false},
+  {id:48,title:"Внутри",year:2023,rating:6.3,genre:"Триллер",genres:["Триллер","Арт-хаус"],desc:"Арт-вор застревает в ультрасовременном пентхаусе после ограбления, которое пошло не по плану.",poster:"https://m.media-amazon.com/images/M/MV5BZTRlNTQ3YzgtZGI5NS00OTM5LWI3OTAtYzJlNTgxNzE5YjlkXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/fS5nR2FPsLU",duration:"105 мин",director:"Вильям Дефо",cast:["Виллем Дефо"],reviews:[{user:"Пабло Г.",stars:3,text:"Сложный и нелинейный, но красиво снятый арт-хаус."},{user:"Рита К.",stars:4,text:"Необычный и захватывающий эксперимент."}],isNew:true,isTrending:false},
+  {id:49,title:"Бэтмен",year:2022,rating:7.8,genre:"Боевик",genres:["Боевик","Детектив"],desc:"Бэтмен расследует серию убийств в Готэм-Сити, ведущих к тайному заговору.",poster:"https://m.media-amazon.com/images/M/MV5BMDdmMTBiNTYtMDIzNi00NGVlLWIzMDYtZTk3MTQ3NGQxZGEwXkEyXkFqcGdeQXVyMzMwOTU5MDk@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/mqqft2x_Aa4",duration:"176 мин",director:"Мэтт Ривз",cast:["Роберт Паттинсон","Зои Кравиц","Пол Дано","Колин Фаррелл"],reviews:[{user:"Дима В.",stars:4,text:"Мрачный и детективный. Паттинсон неожиданно хорош!"},{user:"Лера Г.",stars:4,text:"Именно такой Бэтмен мне нравится."}],isNew:false,isTrending:false},
+  {id:50,title:"Топ Ган: Мэверик",year:2022,rating:8.2,genre:"Боевик",genres:["Боевик","Драма"],desc:"Маверик возвращается в академию Top Gun, чтобы подготовить новое поколение пилотов к опасной миссии.",poster:"https://m.media-amazon.com/images/M/MV5BZWYzOGEwNUs2OGJkZC00NWJlLWEzZWQtMDE5NTlhYzQ0NWY2XkEyXkFqcGdeQXVyMjkwOTAyMDU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/giXco2jaZ_4",duration:"130 мин",director:"Джозеф Косински",cast:["Том Круз","Майлс Теллер","Дженнифер Коннелли"],reviews:[{user:"Гриша Н.",stars:5,text:"Лучший экшн-фильм за последние годы. Адреналин зашкаливает!"},{user:"Тоня С.",stars:4,text:"Том Круз в лучшей форме!"}],isNew:false,isTrending:true},
+  {id:51,title:"Всё везде и сразу",year:2022,rating:7.8,genre:"Фантастика",genres:["Фантастика","Комедия","Боевик"],desc:"Китайско-американская прачечника должна исследовать разные версии своей жизни в параллельных вселенных.",poster:"https://m.media-amazon.com/images/M/MV5BYTdiOTIyZTQtNmQ1OS00NjZlLWIyMTgtYzk5Y2M3ZDVmMDk1XkEyXkFqcGdeQXVyMTAyOTE2ODg0._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/wxN1T1uxQ2g",duration:"139 мин",director:"Дэниэл Куон",cast:["Мишель Йео","Стефани Су","Кэ Хуй Куан","Джейми Ли Кёртис"],reviews:[{user:"Аня Т.",stars:5,text:"Безумный, творческий и неожиданно трогательный шедевр!"},{user:"Дёма В.",stars:5,text:"Ничего подобного я ещё не видел."}],isNew:false,isTrending:true},
+  {id:52,title:"Элвис",year:2022,rating:7.4,genre:"Биография",genres:["Биография","Музыка"],desc:"Биографический фильм о короле рок-н-ролла Элвисе Пресли и его непростых отношениях с менеджером.",poster:"https://m.media-amazon.com/images/M/MV5BNzhiZmE5ZmMtNzlmNS00MzE4LTg3ZjctZGI0MzM3ZDI4NjMxXkEyXkFqcGdeQXVyNjYxMDM1MDQ@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/GoJBCpFzNWs",duration:"159 мин",director:"Баз Лурман",cast:["Остин Батлер","Том Хэнкс"],reviews:[{user:"Сима Н.",stars:4,text:"Остин Батлер буквально СТАЛ Элвисом."},{user:"Коля Т.",stars:4,text:"Стилистически очень смелый фильм."}],isNew:false,isTrending:false},
+  {id:53,title:"Тар",year:2022,rating:7.3,genre:"Драма",genres:["Драма","Музыка"],desc:"Гениальный дирижёр находится на вершине карьеры, но серия скандалов начинает разрушать её жизнь.",poster:"https://m.media-amazon.com/images/M/MV5BYWQ2NzQ3NzM5OF5BMl5BanBnXkFqcGdeQXVyMDM2NDM2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/ZmPLGb5mRuM",duration:"158 мин",director:"Тодд Филд",cast:["Кейт Бланшетт","Нина Хосс","Нуоми Рапас"],reviews:[{user:"Жека Д.",stars:5,text:"Бланшетт — бог. Безоговорочно лучшая актриса поколения."},{user:"Оксана Н.",stars:4,text:"Сложный и умный фильм."}],isNew:false,isTrending:false},
+  {id:54,title:"Аватар: Путь воды",year:2022,rating:7.6,genre:"Фантастика",genres:["Фантастика","Приключения"],desc:"Семья Джейка Салли бежит на острова Пандоры, скрываясь от угроз людей.",poster:"https://m.media-amazon.com/images/M/MV5BYjhiNjBlODctY2ZiOC00YjVlLWFlNzAtNTVhNzM1YjI1NzMxXkEyXkFqcGdeQXVyMjQxNTE1MDA@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/a8Gx8wiNbs8",duration:"192 мин",director:"Джеймс Кэмерон",cast:["Сэм Уортингтон","Зои Салдана","Стивен Лэнг"],reviews:[{user:"Диля Н.",stars:4,text:"Ещё красивее первой части. Подводные сцены — нечто невероятное."},{user:"Вася Г.",stars:3,text:"Красиво, но длинновато."}],isNew:false,isTrending:false},
+  {id:55,title:"Чёрная Пантера",year:2018,rating:7.3,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Принц Ваканды возвращается домой после смерти отца, чтобы возглавить своё государство.",poster:"https://m.media-amazon.com/images/M/MV5BMTg1MTY2MjYzNV5BMl5BanBnXkFtZTgwMTc4NTMwNDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/xjDjIWPwcPU",duration:"134 мин",director:"Райан Куглер",cast:["Чедвик Боузман","Майкл Б. Джордан","Лупита Нионго"],reviews:[{user:"Тоша Б.",stars:4,text:"Культурно важный и очень красивый фильм."},{user:"Сима Р.",stars:3,text:"Хороший, но переоценённый."}],isNew:false,isTrending:false},
+  {id:56,title:"Ирландец",year:2019,rating:7.8,genre:"Криминал",genres:["Криминал","Драма"],desc:"Наёмный убийца оглядывается назад на свою жизнь в американской мафии и историческое исчезновение Джимми Хоффы.",poster:"https://m.media-amazon.com/images/M/MV5BMGRiMjZiNTAtMGNkZC00YjFiLTk0ZTYtNDM3MDI4MDM4ZDI0XkEyXkFqcGdeQXVyMzMwOTU5MDk@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/RS3aHkkfuEA",duration:"209 мин",director:"Мартин Скорсезе",cast:["Роберт Де Ниро","Аль Пачино","Джо Пеши"],reviews:[{user:"Гена С.",stars:5,text:"Скорсезе закрыл гангстерскую тему с достоинством."},{user:"Роза К.",stars:4,text:"3.5 часа пролетели быстро."}],isNew:false,isTrending:false},
+  {id:57,title:"Малхолланд Драйв",year:2001,rating:7.9,genre:"Мистика",genres:["Мистика","Триллер"],desc:"Начинающая актриса встречает загадочную женщину с амнезией в Голливуде. Реальность постепенно размывается.",poster:"https://m.media-amazon.com/images/M/MV5BNzM5ODkzOTIwMF5BMl5BanBnXkFtZTgwMDAxMzgxMzE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/trSqClBu9so",duration:"147 мин",director:"Дэвид Линч",cast:["Наоми Уоттс","Лора Хэрринг","Джастин Теру"],reviews:[{user:"Лёня П.",stars:5,text:"Линч создал самый сюрреалистичный фильм в истории."},{user:"Катя Г.",stars:3,text:"Непонятно, но засело в голове навсегда."}],isNew:false,isTrending:false},
+  {id:58,title:"Вечное сияние чистого разума",year:2004,rating:8.3,genre:"Мелодрама",genres:["Мелодрама","Фантастика"],desc:"После болезненного расставания пара стирает воспоминания друг о друге, но их тянет снова вместе.",poster:"https://m.media-amazon.com/images/M/MV5BMTY4NzcwODg3Nl5BMl5BanBnXkFtZTcwMTMyMjAyMw@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/nOHRBXCOShQ",duration:"108 мин",director:"Мишель Гондри",cast:["Джим Кэрри","Кейт Уинслет","Том Уилкинсон"],reviews:[{user:"Ксюша Н.",stars:5,text:"Самый умный и нежный романтический фильм."},{user:"Дима Т.",stars:5,text:"Джим Кэрри в серьёзной роли — это откровение."}],isNew:false,isTrending:false},
+  {id:59,title:"Достать всё",year:2023,rating:7.4,genre:"Криминал",genres:["Криминал","Комедия"],desc:"Профессиональный вор должен провернуть ограбление для освобождения своей матери.",poster:"https://m.media-amazon.com/images/M/MV5BZjI5YTQzN2YtOGIwMC00NjU0LTk2ZTAtNDRhOGQxMGM1NTQ2XkEyXkFqcGdeQXVyMTEyMjM2NDc2._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/LoZMKxXv2FQ",duration:"121 мин",director:"Брэндон Мёрфи",cast:["Зендея","Трой Сиван","Изабела Мерсед"],reviews:[{user:"Кеша Д.",stars:4,text:"Стильный и динамичный триллер с отличной Зендеей."},{user:"Аня В.",stars:3,text:"Развлекательно, но не более того."}],isNew:true,isTrending:false},
+  {id:60,title:"Колдун",year:2023,rating:6.7,genre:"Ужасы",genres:["Ужасы","Приключения"],desc:"Семья переезжает в джунгли Центральной Америки, где отец встречает зловещего колдуна.",poster:"https://m.media-amazon.com/images/M/MV5BNDVjMjhhY2UtZGE5Ny00YzNlLTkyNzgtNTRlMTBlZjNmNGZlXkEyXkFqcGdeQXVyMjkwOTAyMDU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/j58V3IO5_Fs",duration:"99 мин",director:"Дэвид Горден Грин",cast:["Джош Лукас","Элизабет Митчелл","Шон Ашмор"],reviews:[{user:"Слава Т.",stars:3,text:"Атмосферно, но немного предсказуемо."},{user:"Вера К.",stars:3,text:"Неплохой хоррор для вечера."}],isNew:true,isTrending:false},
+  {id:61,title:"Синяя Бездна",year:2023,rating:6.8,genre:"Ужасы",genres:["Ужасы","Триллер"],desc:"Группа дайверов оказывается в ловушке на глубине из-за акул и разрушающегося затонувшего корабля.",poster:"https://m.media-amazon.com/images/M/MV5BNzA5MTczMTctZTRkOC00NTYyLWIyMTctM2FjMDIwOTRkMDUzXkEyXkFqcGdeQXVyMTEyMjM2NDc2._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/GbI3HbZDrVA",duration:"89 мин",director:"Чарльз Уивер Мелвилл",cast:["Хана Джон-Камен","Бу Гарсиа","Эйлса Фон Х"],reviews:[{user:"Семён Т.",stars:3,text:"Напряжённый подводный триллер."},{user:"Дина К.",stars:3,text:"Адреналин есть, оригинальности нет."}],isNew:true,isTrending:false},
+  {id:62,title:"Форсаж 10",year:2023,rating:5.9,genre:"Боевик",genres:["Боевик","Криминал"],desc:"Доминик Торетто и его семья сталкиваются с самым опасным противником.",poster:"https://m.media-amazon.com/images/M/MV5BNzZmOTM1ZTMtNzk3YS00NDc0LWI3NjYtNTE2ZmFiNDJmNTMzXkEyXkFqcGdeQXVyMDM2NDM2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/eoOaKN4qCKw",duration:"141 мин",director:"Луис Летерье",cast:["Вин Дизель","Джейсон Момоа","Жордана Брюстер"],reviews:[{user:"Петя С.",stars:3,text:"Безумный экшн с отключённым мозгом. Ровно то, что ждёшь."},{user:"Митя Г.",stars:3,text:"Серия уже надоела, но смотришь из-за ностальгии."}],isNew:true,isTrending:false},
+  {id:63,title:"Трансформеры: Восхождение Зверей",year:2023,rating:6.0,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Оптимус Прайм и новые союзники-автоботы борются с могущественным врагом.",poster:"https://m.media-amazon.com/images/M/MV5BMzZmMjE5ZTItZDFiMC00OGMzLWI4YzUtNzI4N2YxNDFjZjMwXkEyXkFqcGdeQXVyMDM2NDM2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/oGYbBMaITeA",duration:"127 мин",director:"Стивен Кейпл мл.",cast:["Энтони Рамос","Доминик Фишбэк","Питер Каллен"],reviews:[{user:"Кеша Б.",stars:3,text:"Лучше предыдущих частей. Хоть сюжет есть."},{user:"Яша Г.",stars:3,text:"Детям понравится."}],isNew:true,isTrending:false},
+  {id:64,title:"Прошлое",year:2013,rating:8.0,genre:"Драма",genres:["Драма","Детектив"],desc:"Иранец возвращается во Францию к своей жене, и вместе они вскрывают болезненные тайны прошлого.",poster:"https://m.media-amazon.com/images/M/MV5BMjM5NzQxMTY2NF5BMl5BanBnXkFtZTcwOTk1MzUwOA@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/WExNFVfnXMk",duration:"130 мин",director:"Асгар Фархади",cast:["Беренис Бежо","Таар Рахим","Али Моссафа"],reviews:[{user:"Света Н.",stars:5,text:"Фархади — мастер семейных драм. Невозможно отвести взгляд."},{user:"Петя Д.",stars:4,text:"Умный и напряжённый фильм."}],isNew:false,isTrending:false},
+  {id:65,title:"Пять чувств",year:1999,rating:7.0,genre:"Драма",genres:["Драма"],desc:"Пять связанных историй о жителях многоквартирного дома, каждая из которых исследует одно из пяти чувств.",poster:"https://m.media-amazon.com/images/M/MV5BMTYyNjQxMjc0NV5BMl5BanBnXkFtZTYwNzk2NTQ3._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/",duration:"103 мин",director:"Джереми Подесва",cast:["Молли Паркер","Деби Мейзер","Гэри Рэйни"],reviews:[{user:"Лена Д.",stars:3,text:"Интересная концепция, но неровная реализация."},{user:"Тоша К.",stars:3,text:"Красиво снято."}],isNew:false,isTrending:false},
+  {id:66,title:"Пираты Карибского моря",year:2003,rating:8.0,genre:"Приключения",genres:["Приключения","Фэнтези"],desc:"Неукротимый пират Джек Воробей помогает сыну кузнеца спасти возлюбленную от проклятых пиратов.",poster:"https://m.media-amazon.com/images/M/MV5BNGYyZGM5MGMtYTY2Ni00M2Y1LWYzMDMtMzdjYjY5MjY2MWVmXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/naQr0uTrH_s",duration:"143 мин",director:"Гор Вербиньски",cast:["Джонни Депп","Орландо Блум","Кира Найтли","Джеффри Раш"],reviews:[{user:"Паша Т.",stars:5,text:"Джонни Депп создал одного из лучших персонажей в истории кино!"},{user:"Ася К.",stars:5,text:"Классика семейного приключенческого кино."}],isNew:false,isTrending:false},
+  {id:67,title:"Гарри Поттер и философский камень",year:2001,rating:7.6,genre:"Фэнтези",genres:["Фэнтези","Приключения"],desc:"Мальчик узнаёт, что он волшебник, и поступает в школу чародейства и волшебства Хогвартс.",poster:"https://m.media-amazon.com/images/M/MV5BNjQ3NWNlNmQtMTE5ZS00MDdmLTlkZjUtZTBlM2UxMGYzNjkwXkEyXkFqcGdeQXVyNjUwNzk3NDc@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/VyHV0BRtdxo",duration:"152 мин",director:"Крис Коламбус",cast:["Дэниэл Рэдклифф","Эмма Уотсон","Руперт Гринт","Ричард Харрис"],reviews:[{user:"Лёша С.",stars:5,text:"Магия детства. Хогвартс навсегда в сердце!"},{user:"Надя В.",stars:5,text:"Перечитала книгу и пересмотрела фильм — идеально."}],isNew:false,isTrending:false},
+  {id:68,title:"Король Лев",year:1994,rating:8.5,genre:"Мультфильм",genres:["Мультфильм","Музыка"],desc:"Молодой лев Симба должен принять на себя ответственность за своё царство после гибели отца.",poster:"https://m.media-amazon.com/images/M/MV5BYTYxNGMyZTYtMjE3MS00MzNjLWFjNmYtMDk3N2FmM2JiM2M1XkEyXkFqcGdeQXVyNjY5NDU4NzI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/7TavVZMewpY",duration:"88 мин",director:"Роджер Аллерс",cast:["Мэтью Бродерик","Джереми Айронс","Джеймс Эрл Джонс"],reviews:[{user:"Юля Б.",stars:5,text:"Хакуна Матата! Лучший мультфильм Disney навсегда."},{user:"Митя К.",stars:5,text:"Плачу каждый раз на сцене с Муфасой."}],isNew:false,isTrending:false},
+  {id:69,title:"Шрек",year:2001,rating:7.9,genre:"Мультфильм",genres:["Мультфильм","Комедия"],desc:"Огр Шрек и осёл отправляются спасать принцессу, чтобы вернуть себе болото.",poster:"https://m.media-amazon.com/images/M/MV5BOGZhM2FhNTItODAzNi00YjA0LWEyN2UtNjJlYWQzYzU1MDg5L2ltYWdlL2ltYWdlXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/CwmANRvN1KQ",duration:"90 мин",director:"Эндрю Адамсон",cast:["Майк Майерс","Эдди Мёрфи","Кэмерон Диаз","Джон Литгоу"],reviews:[{user:"Костя Н.",stars:5,text:"Шрек — это культовый мультфильм нескольких поколений!"},{user:"Аня Д.",stars:4,text:"Юмор работает и для детей, и для взрослых."}],isNew:false,isTrending:false},
+  {id:70,title:"ВАЛЛ-И",year:2008,rating:8.4,genre:"Мультфильм",genres:["Мультфильм","Фантастика"],desc:"Маленький робот-уборщик на заброшенной Земле влюбляется в робота-исследователя.",poster:"https://m.media-amazon.com/images/M/MV5BMjExMTg5OTU0NF5BMl5BanBnXkFtZTcwMjMxMzMzMw@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/CZ1CATNbXg0",duration:"98 мин",director:"Эндрю Стэнтон",cast:["Бен Бёрт","Эльва Нордан","Джефф Гарлин"],reviews:[{user:"Рита Н.",stars:5,text:"Пиксар на пике. История любви без слов — это шедевр."},{user:"Федя С.",stars:5,text:"Плакал как ребёнок."}],isNew:false,isTrending:false},
+  {id:71,title:"Семь",year:1995,rating:8.6,genre:"Триллер",genres:["Триллер","Криминал"],desc:"Два детектива расследуют серию убийств, каждое из которых связано с одним из семи смертных грехов.",poster:"https://m.media-amazon.com/images/M/MV5BOTUwODM5MTctZjczMy00OTk4LTg3NWUtNmVhMTAzNTNjYjcyXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/znmZoVkCjpI",duration:"127 мин",director:"Дэвид Финчер",cast:["Брэд Питт","Морган Фримен","Гвинет Пэлтроу"],reviews:[{user:"Коля В.",stars:5,text:"ЧТО В КОРОБКЕ?! Один из лучших финалов в истории кино."},{user:"Таша В.",stars:5,text:"Финчер умеет строить атмосферу как никто другой."}],isNew:false,isTrending:false},
+  {id:72,title:"Американская история Икс",year:1998,rating:8.5,genre:"Драма",genres:["Драма","Криминал"],desc:"Бывший неонацист пытается не дать младшему брату пойти по его стопам.",poster:"https://m.media-amazon.com/images/M/MV5BZTFlYmQ5ZGItOTM5My00NzFlLTg4OTYtZGQ3ODZmNzdjZWFmXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/n9xhJrPXop4",duration:"119 мин",director:"Тони Кей",cast:["Эдвард Нортон","Эдвард Фёрлонг","Беверли ДАнджело"],reviews:[{user:"Вася Н.",stars:5,text:"Нортон в лучшей роли карьеры. Мощнейшая история о перерождении."},{user:"Поля С.",stars:5,text:"Важный фильм о последствиях ненависти."}],isNew:false,isTrending:false},
+  {id:73,title:"Реквием по мечте",year:2000,rating:8.3,genre:"Драма",genres:["Драма","Триллер"],desc:"Четыре человека медленно разрушаются под воздействием разных зависимостей.",poster:"https://m.media-amazon.com/images/M/MV5BOTdiNzJlOWUtNWMwNS00NmFlLWI0YTEtZmI3YjIzZWUyY2Y3XkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/tpGg1YoEHtY",duration:"102 мин",director:"Даррен Аронофски",cast:["Эллен Бёрстин","Джаред Лето","Дженнифер Коннелли"],reviews:[{user:"Зара Т.",stars:5,text:"Самый тяжёлый и пронзительный фильм о зависимости."},{user:"Лёша М.",stars:4,text:"Смотреть тяжело, но нужно."}],isNew:false,isTrending:false},
+  {id:74,title:"Старый рубль",year:2007,rating:8.1,genre:"Триллер",genres:["Триллер","Криминал"],desc:"Хантер Мосс Чигур — безжалостный убийца — охотится за деньгами наркоторговцев в Техасе.",poster:"https://m.media-amazon.com/images/M/MV5BMjA5Njk3MjM4OV5BMl5BanBnXkFtZTcwMTc5MTE1MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/38A__WT3-o0",duration:"122 мин",director:"Братья Коэн",cast:["Томми Ли Джонс","Хавьер Бардем","Джош Бролин"],reviews:[{user:"Стёпа Д.",stars:5,text:"Бардем в роли Чигура — самый страшный злодей в истории Оскара."},{user:"Ира С.",stars:4,text:"Философский вестерн братьев Коэн."}],isNew:false,isTrending:false},
+  {id:75,title:"Впусти меня",year:2008,rating:7.9,genre:"Ужасы",genres:["Ужасы","Мелодрама"],desc:"Одинокий мальчик дружит с загадочной девочкой-соседкой, которая оказывается вампиром.",poster:"https://m.media-amazon.com/images/M/MV5BMTI2Njc3MjI5OF5BMl5BanBnXkFtZTcwNzUxMjM4MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/t3MxbKJKoS0",duration:"114 мин",director:"Томас Альфредсон",cast:["Кåре Хедебрант","Лина Леандерссон"],reviews:[{user:"Нора В.",stars:5,text:"Лучший вампирский фильм в истории. Нежный и страшный одновременно."},{user:"Клим Б.",stars:5,text:"Шведское кино мирового уровня."}],isNew:false,isTrending:false},
+  {id:76,title:"Предел",year:2010,rating:7.7,genre:"Триллер",genres:["Триллер","Боевик"],desc:"Агент ЦРУ просыпается в гробу под землёй с телефоном и 90 минутами воздуха.",poster:"https://m.media-amazon.com/images/M/MV5BMTkwOTQ4OTg0N15BMl5BanBnXkFtZTcwOTUxOTM3Mw@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/o79KmFOZEtw",duration:"95 мин",director:"Родриго Кортес",cast:["Райан Рейнолдс"],reviews:[{user:"Тима Г.",stars:4,text:"Весь фильм один актёр в ящике — и это гениально работает!"},{user:"Лена В.",stars:4,text:"Клаустрофобия обеспечена."}],isNew:false,isTrending:false},
+  {id:77,title:"Остров проклятых",year:2010,rating:8.1,genre:"Триллер",genres:["Триллер","Мистика"],desc:"Федеральный маршал расследует исчезновение заключённого из психиатрической больницы на острове.",poster:"https://m.media-amazon.com/images/M/MV5BYzhiNDkyNzktNTZmYS00ZTBkLTk2MDAtM2U0YjU1MzgxZjgzXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/5iaYLCiqizQ",duration:"138 мин",director:"Мартин Скорсезе",cast:["Леонардо ДиКаприо","Марк Руффало","Бен Кингсли"],reviews:[{user:"Коля С.",stars:5,text:"Один из лучших психологических триллеров. Концовка — взрыв мозга!"},{user:"Яна Б.",stars:5,text:"ДиКаприо на высоте."}],isNew:false,isTrending:false},
+  {id:78,title:"Крик",year:1996,rating:7.4,genre:"Ужасы",genres:["Ужасы","Триллер"],desc:"Группа подростков становится мишенью для загадочного убийцы в маске.",poster:"https://m.media-amazon.com/images/M/MV5BMjA2NjU5MTg5OF5BMl5BanBnXkFtZTgwOTkyMzQxMTE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/g0FVJSexGqU",duration:"111 мин",director:"Уэс Крэйвен",cast:["Нив Кэмпбелл","Дрю Бэрримор","Кортни Кокс"],reviews:[{user:"Петя Б.",stars:4,text:"Переосмыслил жанр хоррора. Умный и страшный."},{user:"Маша Н.",stars:3,text:"Классика слэшера."}],isNew:false,isTrending:false},
+  {id:79,title:"Чужой",year:1979,rating:8.4,genre:"Ужасы",genres:["Ужасы","Фантастика"],desc:"Экипаж грузового космического корабля сталкивается с агрессивным инопланетным существом.",poster:"https://m.media-amazon.com/images/M/MV5BOGQzZTBjMjQtOTVmMS00NGE1LWEyMmEtEDJmY2ExYWUyNzkwXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/LjLamj-b0I8",duration:"117 мин",director:"Ридли Скотт",cast:["Сигурни Уивер","Том Скерритт","Иэн Холм"],reviews:[{user:"Лёва С.",stars:5,text:"Основатель фантастического хоррора. Атмосфера — нечто невероятное."},{user:"Рита В.",stars:5,text:"В космосе никто не услышит твой крик."}],isNew:false,isTrending:false},
+  {id:80,title:"Тысяча солнц",year:2023,rating:7.2,genre:"Драма",genres:["Драма"],desc:"История нескольких семей, чьи судьбы переплетаются через десятилетия войны и мира.",poster:"https://m.media-amazon.com/images/M/MV5BOGFlMjE2ZDAtYjk3YS00YmI5LTgyNzAtNTZlMWE5MzQ3OTk4XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/",duration:"142 мин",director:"Халид Аль-Хаддад",cast:["Зубейда Акбар","Мариам Тахир","Карим Хусейни"],reviews:[{user:"Лена К.",stars:4,text:"Пронзительная история о стойкости женщин."},{user:"Коля Г.",stars:3,text:"Длинно, но красиво снято."}],isNew:true,isTrending:false},
+  {id:81,title:"Любовь до востребования",year:2023,rating:6.5,genre:"Мелодрама",genres:["Мелодрама","Комедия"],desc:"Молодая пара находит старые письма соседей из 1950-х и пытается найти их авторов.",poster:"https://m.media-amazon.com/images/M/MV5BOGNiNzIxZTYtZjA5NC00ZThmLWFkNjItOTkxNWQxZDkyNTBiXkEyXkFqcGdeQXVyMTYzMDM0NTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/AcaGBxg3KJU",duration:"104 мин",director:"Пол Рид",cast:["Бен Харди","Дайан Кёртис","Джоэл Фрай"],reviews:[{user:"Оля Б.",stars:3,text:"Лёгкая и приятная история для выходного дня."},{user:"Кеша В.",stars:3,text:"Мило, но ничего особенного."}],isNew:true,isTrending:false},
+  {id:82,title:"Гордость и предубеждение",year:2005,rating:7.8,genre:"Мелодрама",genres:["Мелодрама","История"],desc:"Элизабет Беннет встречает надменного мистера Дарси — и между ними вспыхивает взаимная антипатия, за которой прячется любовь.",poster:"https://m.media-amazon.com/images/M/MV5BMTA1NDQ3NTcyOTNeQTJeQWpwZ15BbWU3MDA0MzA4MzE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/1dYv5u6v060",duration:"129 мин",director:"Джо Райт",cast:["Кира Найтли","Мэттью Макфейден","Джуди Денч","Бренда Блетин"],reviews:[{user:"Лиза Д.",stars:5,text:"Идеальная экранизация Джейн Остин. Музыка Дарио Марианелли — шедевр."},{user:"Тоня В.",stars:5,text:"Пересматриваю каждую осень."}],isNew:false,isTrending:false},
+  {id:83,title:"Дьявол носит Прада",year:2006,rating:7.7,genre:"Комедия",genres:["Комедия","Драма"],desc:"Начинающий журналист устраивается ассистентом к легендарному редактору модного журнала.",poster:"https://m.media-amazon.com/images/M/MV5BNzM3ODI5NzM4N15BMl5BanBnXkFtZTcwMDc1MDkzMQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/ByrSAFjBMnU",duration:"109 мин",director:"Дэвид Франкел",cast:["Мерил Стрип","Энн Хэтэуэй","Эмили Блант","Стэнли Туччи"],reviews:[{user:"Алла Г.",stars:5,text:"Мерил Стрип великолепна. Культовый фильм о моде и карьере."},{user:"Настя Л.",stars:4,text:"Смотрела раз 10 и всё равно смеюсь."}],isNew:false,isTrending:false},
+  {id:84,title:"Красота по-американски",year:1999,rating:8.3,genre:"Драма",genres:["Драма","Комедия"],desc:"Муж переживает кризис среднего возраста и начинает влюбляться в подругу своей дочери.",poster:"https://m.media-amazon.com/images/M/MV5BZjc4ZTA3MDMtMGZlYS00MzBjLThjNzAtNTIwZmFiYmJiMDA1XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/2ZDeFLv7JJY",duration:"122 мин",director:"Сэм Мендес",cast:["Кевин Спейси","Аннетт Бенинг","Тора Бёрч","Крис Купер"],reviews:[{user:"Мих. С.",stars:5,text:"Глубокое исследование пустоты американской мечты. Оскар заслужен."},{user:"Надя Н.",stars:4,text:"Пронзительный и горький фильм."}],isNew:false,isTrending:false},
+  {id:85,title:"Трумэн Шоу",year:1998,rating:8.2,genre:"Драма",genres:["Драма","Фантастика","Комедия"],desc:"Человек живёт счастливой жизнью, не подозревая, что его жизнь — телешоу с рождения.",poster:"https://m.media-amazon.com/images/M/MV5BMDIzODcyY2EtMmY2MC00ZWVlLTgwMzAtMjQwOWUyNmJiYTQ0XkEyXkFqcGdeQXVyNDk3NzU2MTQ@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/dlnmQbPGuls",duration:"103 мин",director:"Питер Уир",cast:["Джим Кэрри","Эд Харрис","Лора Линни"],reviews:[{user:"Геня Б.",stars:5,text:"Пророческий фильм об эпохе соцсетей, снятый в 1998 году."},{user:"Таня Г.",stars:5,text:"Кэрри в серьёзной роли — открытие."}],isNew:false,isTrending:false},
+  {id:86,title:"Достань меня, если сможешь",year:2002,rating:8.0,genre:"Криминал",genres:["Криминал","Комедия"],desc:"Основанная на реальных событиях история молодого мошенника, которого преследует агент ФБР.",poster:"https://m.media-amazon.com/images/M/MV5BMTY5MzYzNjc5NV5BMl5BanBnXkFtZTYwNTUyNTc2._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/vYS-Q1aKDwI",duration:"141 мин",director:"Стивен Спилберг",cast:["Леонардо ДиКаприо","Том Хэнкс","Кристофер Уокен"],reviews:[{user:"Слав Д.",stars:4,text:"Лёгкий и обаятельный. ДиКаприо и Хэнкс — идеальный дуэт."},{user:"Яна К.",stars:4,text:"Просто приятное развлекательное кино."}],isNew:false,isTrending:false},
+  {id:87,title:"Харли Квинн",year:2020,rating:6.1,genre:"Боевик",genres:["Боевик","Комедия"],desc:"Харли Квинн после расставания с Джокером обретает независимость и новых союзников.",poster:"https://m.media-amazon.com/images/M/MV5BYjUyZWNmMjMtZjM4YS00OTVkLTg2YjctYzg3MTM5ZmEyOWZmXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/hBSrOWPyOPc",duration:"109 мин",director:"Кэти Ян",cast:["Марго Робби","Мэри Элизабет Уинстед","Джурни Смоллетт"],reviews:[{user:"Ника Т.",stars:3,text:"Бойкий и яркий. Марго Робби рождена для этой роли."},{user:"Лёня В.",stars:3,text:"Развлекательный экшн с крутой героиней."}],isNew:false,isTrending:false},
+  {id:88,title:"Богемная рапсодия",year:2018,rating:7.9,genre:"Биография",genres:["Биография","Музыка"],desc:"Биографический фильм о фронтмене группы Queen Фредди Меркьюри и восхождении группы на вершину.",poster:"https://m.media-amazon.com/images/M/MV5BNTMxNDEzNTcxMV5BMl5BanBnXkFtZTgwMjE4NzgyNTM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/mP0VHJYFOAU",duration:"134 мин",director:"Брайан Сингер",cast:["Рами Малек","Люси Бойнтон","Гвилим Ли","Бен Харди"],reviews:[{user:"Кирилл Д.",stars:4,text:"Малек просто стал Фредди. Оскар на 100% заслужен."},{user:"Нина Б.",stars:4,text:"Концерт Live Aid — мурашки по коже."}],isNew:false,isTrending:false},
+  {id:89,title:"Джокер: Безумие на двоих",year:2024,rating:5.5,genre:"Мюзикл",genres:["Мюзикл","Драма"],desc:"Артур Флек встречает Харли Квинн и вместе они исследуют тёмную сторону своих личностей.",poster:"https://m.media-amazon.com/images/M/MV5BYzI1YzM5NGMtM2NjOS00NzMzLWE5YzctMDg3Mzk2NmMzNWI1XkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/clEKBQH8A-A",duration:"138 мин",director:"Тодд Филлипс",cast:["Хоакин Феникс","Леди Гага"],reviews:[{user:"Борис П.",stars:2,text:"Разочаровывающий сиквел. Музыкальные номера не нужны."},{user:"Соня К.",stars:3,text:"Феникс и Гага стараются, но сценарий подводит."}],isNew:true,isTrending:false},
+  {id:90,title:"Мадам Паутина",year:2024,rating:4.0,genre:"Боевик",genres:["Боевик","Фантастика"],desc:"Женщина-медик обнаруживает, что у неё есть способность видеть будущее.",poster:"https://m.media-amazon.com/images/M/MV5BNzFhOWJlY2MtMTA4OS00NWZiLWI3OTQtMDZjN2Q2MjMyMWJkXkEyXkFqcGdeQXVyMTEyMjM2NDc2._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/2aOkRaHDLJE",duration:"116 мин",director:"С.Дж. Кларксон",cast:["Дакота Джонсон","Сидни Суини","Изабела Мерсед"],reviews:[{user:"Ваня М.",stars:2,text:"Провальный фильм. Сырой сценарий и странный монтаж."},{user:"Лена Б.",stars:2,text:"Жаль время."}],isNew:true,isTrending:false},
+  {id:91,title:"Конклав",year:2024,rating:7.4,genre:"Триллер",genres:["Триллер","Драма"],desc:"Кардинал руководит выбором нового Папы Римского, пока секреты погружают Ватикан в хаос.",poster:"https://m.media-amazon.com/images/M/MV5BMGI2YTY2YTYtZjc3YS00ZDZkLWJlMGYtNTNmZmM3NzI2NWNlXkEyXkFqcGdeQXVyMDM2NDM2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/M5b_ABzI3RU",duration:"120 мин",director:"Эдвард Бергер",cast:["Рэйф Файнс","Стэнли Туччи","Изабелла Россел."],reviews:[{user:"Соня В.",stars:4,text:"Умный и напряжённый политический триллер."},{user:"Ник. Б.",stars:4,text:"Файнс великолепен, как всегда."}],isNew:true,isTrending:true},
+  {id:92,title:"Любовь и Монстры",year:2020,rating:7.0,genre:"Приключения",genres:["Приключения","Комедия","Фантастика"],desc:"Молодой человек отправляется через мир, захваченный монстрами, чтобы воссоединиться с любовью всей жизни.",poster:"https://m.media-amazon.com/images/M/MV5BN2RhYmVkMzktYTlhYy00NDgxLWI0OWEtNDFhYjFkN2UyZDI3XkEyXkFqcGdeQXVyMDM2NDM2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/_wYnFGaaBo8",duration:"109 мин",director:"Майкл Мэтьюс",cast:["Дилан О'Брайен","Джессика Хенвик","Майкл Рукер"],reviews:[{user:"Ваня Г.",stars:4,text:"Неожиданно добрый и динамичный приключенческий фильм."},{user:"Оля Т.",stars:4,text:"Отличный фильм для просмотра с компанией."}],isNew:false,isTrending:false},
+  {id:93,title:"Да здравствует Цезарь!",year:2016,rating:6.3,genre:"Комедия",genres:["Комедия","История"],desc:"Голливудский «фиксер» 50-х годов решает проблемы на студии, похожей на MGM.",poster:"https://m.media-amazon.com/images/M/MV5BMjE1NTQ4MDQ5MV5BMl5BanBnXkFtZTgwMTkzMzEzNzE@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/lYSb-k-KdLU",duration:"106 мин",director:"Братья Коэн",cast:["Джош Бролин","Джордж Клуни","Чэннинг Татум","Скарлетт Йоханссон"],reviews:[{user:"Даша Т.",stars:3,text:"Лёгкая ностальгическая комедия братьев Коэн."},{user:"Борис Н.",stars:3,text:"Не их лучшая работа, но смотрибельно."}],isNew:false,isTrending:false},
+  {id:94,title:"Суперсемейка 2",year:2018,rating:7.6,genre:"Мультфильм",genres:["Мультфильм","Боевик"],desc:"Эластика уходит работать в корпорацию, а Мистер Исключительный остаётся с детьми.",poster:"https://m.media-amazon.com/images/M/MV5BMTEzNzAyNzgwNzdeQTJeQWpwZ15BbWU3MDgyMDMxNDM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/i5qc-Y7YBVU",duration:"118 мин",director:"Брэд Бёрд",cast:["Холли Хантер","Крейг Т. Нельсон","Сэмюэл Л. Джексон"],reviews:[{user:"Ника Р.",stars:4,text:"Пиксар снова порадовал. Яй-яй смешит с первых кадров."},{user:"Паша Л.",stars:4,text:"Ждал 14 лет — и не зря!"}],isNew:false,isTrending:false},
+  {id:95,title:"Луна 44",year:1990,rating:5.8,genre:"Фантастика",genres:["Фантастика","Боевик"],desc:"В будущем горнодобывающий комплекс на Луне 44 атакуют пираты. Агент отправляется защитить его.",poster:"https://m.media-amazon.com/images/M/MV5BMTQyMDA1OTM3N15BMl5BanBnXkFtZTcwMzk2Mzk5NA@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/",duration:"98 мин",director:"Роланд Эммерих",cast:["Майкл Паре","Малькольм МакДауэлл"],reviews:[{user:"Игорь Д.",stars:3,text:"Ранний Эммерих. Для своего времени неплохо."},{user:"Олег К.",stars:2,text:"Типичная B-фантастика 90-х."}],isNew:false,isTrending:false},
+  {id:96,title:"Нечего скрывать",year:2019,rating:7.8,genre:"Комедия",genres:["Комедия","Детектив"],desc:"Группа старых друзей на ужине решает положить телефоны на стол и читать все сообщения вслух.",poster:"https://m.media-amazon.com/images/M/MV5BYWYwYWY2NzgtOGUzNi00MDQ3LWE3MGMtMWI1YWFhOWFlMDE5XkEyXkFqcGdeQXVyMDA4NzMyOA@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/wqKMBiMbY80",duration:"98 мин",director:"Алекс Монтайер",cast:["Ана де Армас","Дэвид Слейд","Карен Бук"],reviews:[{user:"Лёша Д.",stars:4,text:"Острая социальная комедия о наших зависимостях от телефонов."},{user:"Катя П.",stars:4,text:"Смотрели с друзьями — очень узнали себя!"}],isNew:false,isTrending:false},
+  {id:97,title:"Обитель зла",year:2002,rating:6.7,genre:"Ужасы",genres:["Ужасы","Боевик"],desc:"Агент Umbrella просыпается в засекреченном подземном комплексе, полном зомби.",poster:"https://m.media-amazon.com/images/M/MV5BMzg2ODMyNTk4MF5BMl5BanBnXkFtZTcwNDk0OTMwMQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/o7JOjJiV9X0",duration:"100 мин",director:"Пол В.С. Андерсон",cast:["Милла Йовович","Мишель Родригес","Колин Салмон"],reviews:[{user:"Ваня П.",stars:3,text:"Классический боевик-хоррор. Йовович — крутейшая героиня."},{user:"Настя К.",stars:3,text:"Ностальгия по 2000-м."}],isNew:false,isTrending:false},
+  {id:98,title:"Пассажиры",year:2016,rating:7.0,genre:"Фантастика",genres:["Фантастика","Мелодрама"],desc:"Двое пассажиров межзвёздного корабля просыпаются на 90 лет раньше срока.",poster:"https://m.media-amazon.com/images/M/MV5BMTk2MjY4NTIwMV5BMl5BanBnXkFtZTgwNjI1OTQ4MDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/7BWWWQzTpNU",duration:"116 мин",director:"Мортен Тильдум",cast:["Крис Прэтт","Дженнифер Лоуренс","Майкл Шин"],reviews:[{user:"Ирина Б.",stars:3,text:"Красивая визуалка и хорошая химия актёров, но сценарий слабоват."},{user:"Тоша М.",stars:3,text:"Смотрибельно, но мог быть лучше."}],isNew:false,isTrending:false},
+  {id:99,title:"Хатико",year:2009,rating:8.0,genre:"Драма",genres:["Драма","Семейный"],desc:"История верного акита по кличке Хатико, который каждый день ждал хозяина у станции после его смерти.",poster:"https://m.media-amazon.com/images/M/MV5BNzI3NTU3MTkxNF5BMl5BanBnXkFtZTcwMjc4MDQ1Mg@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/3rrr8_vheJY",duration:"93 мин",director:"Лассе Халльстрём",cast:["Ричард Гир","Джоан Аллен","Эй Ди Мило"],reviews:[{user:"Маша Г.",stars:5,text:"Самый грустный фильм в истории. Рыдала весь сеанс."},{user:"Вася С.",stars:5,text:"Это история о настоящей любви и верности."}],isNew:false,isTrending:false},
+  {id:100,title:"Земля кочевников",year:2020,rating:7.4,genre:"Драма",genres:["Драма"],desc:"Женщина после экономического краха своего города отправляется жить кочевой жизнью на американском Западе.",poster:"https://m.media-amazon.com/images/M/MV5BZGMzY2QxNjAtMDQ4OS00OTc4LThkZTYtNjczY2ZkZjEyZjM5XkEyXkFqcGdeQXVyMTEyMjM2NDc2._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/6sxCFZ8_d84",duration:"108 мин",director:"Хлоя Чжао",cast:["Фрэнсис МакДорманд","Дэвид Стрэтейрн"],reviews:[{user:"Борис Н.",stars:5,text:"Тихий и пронзительный шедевр. МакДорманд потрясающая."},{user:"Лена Г.",stars:4,text:"Оскар заслужен сполна."}],isNew:false,isTrending:false},
+  {id:101,title:"Прошлое и Настоящее",year:2024,rating:7.1,genre:"Мелодрама",genres:["Мелодрама","Драма"],desc:"Архитектор возвращается в родной город и встречает свою первую любовь спустя 20 лет.",poster:"https://m.media-amazon.com/images/M/MV5BOWMxMjlhMmItN2EyNy00NzQ5LTkxMDAtNWVhNjM5YWZiNGQ3XkEyXkFqcGdeQXVyMTYzMDM0NTU@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/",duration:"112 мин",director:"Джон Картер",cast:["Эва Грин","Люк Эванс","Леа Сейду"],reviews:[{user:"Алёна К.",stars:3,text:"Красивая история о втором шансе. Немного предсказуемо."},{user:"Марк Б.",stars:3,text:"Приятное кино для романтического вечера."}],isNew:true,isTrending:false},
+  {id:102,title:"Звёздные Войны: Новая надежда",year:1977,rating:8.6,genre:"Фантастика",genres:["Фантастика","Приключения"],desc:"Молодой фермер Люк Скайуокер вступает в ряды повстанцев, чтобы сразиться с Галактической империей.",poster:"https://m.media-amazon.com/images/M/MV5BOTA5NjhiOTAtZWM0ZC00MWNhLThiMzEtZDFkOTk2OTU1ZDJlXkEyXkFqcGdeQXVyMTA4NDI1NTQx._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/vZ734NWnAHA",duration:"121 мин",director:"Джордж Лукас",cast:["Марк Хэмилл","Харрисон Форд","Кэрри Фишер","Элек Гиннесс"],reviews:[{user:"Серёжа Д.",stars:5,text:"Фильм, изменивший кинематограф навсегда. Классика из классик."},{user:"Наташа Б.",stars:5,text:"Да пребудет с вами сила!"}],isNew:false,isTrending:false},
+  {id:103,title:"Бешеные псы",year:1992,rating:8.3,genre:"Криминал",genres:["Криминал","Триллер"],desc:"После ограбления ювелирного магазина выжившие уголовники пытаются понять, кто среди них осведомитель.",poster:"https://m.media-amazon.com/images/M/MV5BZmExNmEwYWItYmQzOS00YjA5LTk2MjktZjEyZDE1Y2QyNzRiXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/1IBhMiJFZBE",duration:"99 мин",director:"Квентин Тарантино",cast:["Харви Кейтель","Тим Рот","Майкл Мэдсен","Стив Бушеми"],reviews:[{user:"Лёня М.",stars:5,text:"Дебютный Тарантино — уже шедевр. Сцена с ухом навсегда в памяти."},{user:"Миша Г.",stars:5,text:"Одна из лучших камерных криминальных драм."}],isNew:false,isTrending:false},
+  {id:104,title:"Горбатая гора",year:2005,rating:7.7,genre:"Мелодрама",genres:["Мелодрама","Драма"],desc:"История запретной любви двух ковбоев на протяжении нескольких десятилетий в Вайоминге.",poster:"https://m.media-amazon.com/images/M/MV5BNzg4MjMzMDYxN15BMl5BanBnXkFtZTcwNDM5Mzk2MQ@@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/EM58cYMD-CA",duration:"134 мин",director:"Энг Ли",cast:["Хит Леджер","Джейк Джилленхол","Мишель Уильямс","Энн Хэтэуэй"],reviews:[{user:"Наташа Г.",stars:5,text:"Пронзительная история о невозможной любви. Леджер великолепен."},{user:"Антон К.",stars:4,text:"Мощный и эмоциональный."}],isNew:false,isTrending:false},
+  {id:105,title:"Мальчишник в Вегасе",year:2009,rating:7.7,genre:"Комедия",genres:["Комедия"],desc:"Четверо друзей едут в Лас-Вегас на мальчишник, а просыпаются с похмельем и полным хаосом.",poster:"https://m.media-amazon.com/images/M/MV5BNGQwZjg5YmYtY2VkNC00NzliLTljYTctNzI5NmU3MjE2ODQzXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg",trailer:"https://www.youtube.com/embed/tcdUhdOlz9M",duration:"100 мин",director:"Тодд Филлипс",cast:["Брэдли Купер","Зак Галифианакис","Эд Хелмс","Джастин Барта"],reviews:[{user:"Петя Г.",stars:4,text:"Лучшая комедия нулевых. Смеялся до слёз."},{user:"Жора Б.",stars:4,text:"Классика бро-комедии."}],isNew:false,isTrending:false}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentUser = JSON.parse(localStorage.getItem('cinemaUser')) || null;
+let favorites = JSON.parse(localStorage.getItem('cinemaFavorites')) || [];
+let history = JSON.parse(localStorage.getItem('cinemaHistory')) || [];
+let currentFilm = null;
+let heroIndex = 0;
+let heroInterval = null;
+let catalogPage = 1;
+let catalogFiltered = [];
+let isPlaying = false;
+let playerProgress = 0;
+let playerInterval = null;
+const HERO_FILMS = FILMS.filter(f=>f.isTrending).slice(0,5);
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = function(){
+  buildGenreFilter();
+  renderHero();
+  renderTrending();
+  renderFeatured();
+  renderNew();
+  renderTopList();
+  renderGenreTabs();
+  updateUserUI();
+  initScrollBehavior();
+};
+
+// ============================================================
+// HERO
+// ============================================================
+function renderHero(){
+  const container = document.getElementById('heroSlides');
+  const dots = document.getElementById('heroDots');
+  container.innerHTML = '';
+  dots.innerHTML = '';
+  HERO_FILMS.forEach((f,i)=>{
+    const slide = document.createElement('div');
+    slide.className = 'hero-slide'+(i===0?' active':'');
+    slide.style.cssText = `background-image:url(${f.poster});background-size:cover;background-position:center`;
+    slide.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(8,12,20,1) 0%,rgba(8,12,20,0.7) 40%,rgba(8,12,20,0.1) 100%)"></div>`;
+    container.appendChild(slide);
+    const dot = document.createElement('button');
+    dot.className = 'hero-dot'+(i===0?' active':'');
+    dot.onclick = ()=>goToHero(i);
+    dots.appendChild(dot);
+  });
+  updateHeroContent(0);
+  heroInterval = setInterval(()=>{
+    heroIndex = (heroIndex+1)%HERO_FILMS.length;
+    goToHero(heroIndex);
+  },6000);
+}
+
+function goToHero(idx){
+  heroIndex = idx;
+  document.querySelectorAll('.hero-slide').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.querySelectorAll('.hero-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  updateHeroContent(idx);
+}
+
+function updateHeroContent(idx){
+  const f = HERO_FILMS[idx];
+  if(!f) return;
+  document.getElementById('heroTitle').textContent = f.title;
+  document.getElementById('heroRating').textContent = f.rating;
+  document.getElementById('heroYear').textContent = f.year;
+  document.getElementById('heroGenre').textContent = f.genre;
+  document.getElementById('heroDuration').textContent = f.duration;
+  document.getElementById('heroDesc').textContent = f.desc;
+}
+
+function playHeroFilm(){ openPlayer(HERO_FILMS[heroIndex]) }
+function openHeroFilm(){ openFilm(HERO_FILMS[heroIndex]) }
+
+// ============================================================
+// FILM CARD
+// ============================================================
+function filmCard(f, isLarge){
+  const isFav = favorites.includes(f.id);
+  return `<div class="film-card" onclick="openFilm(FILMS.find(x=>x.id===${f.id}))">
+    <div class="film-poster">
+      <img src="${f.poster}" alt="${f.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x300/0f1724/e50914?text=🎬'">
+      <div class="film-overlay">
+        <div class="play-btn-overlay">▶</div>
+        <div class="film-actions-overlay">
+          <button class="mini-action-btn" onclick="event.stopPropagation();openPlayer(FILMS.find(x=>x.id===${f.id}))">Смотреть</button>
+          <button class="mini-action-btn" onclick="event.stopPropagation();toggleFav(${f.id})">❤</button>
+        </div>
+      </div>
+      <div class="rating-badge">⭐ ${f.rating}</div>
+      ${f.isNew?'<div class="new-badge">Новинка</div>':'<div class="genre-badge">'+f.genre+'</div>'}
+      <button class="fav-btn ${isFav?'active':''}" onclick="event.stopPropagation();toggleFav(${f.id})" id="favBtn${f.id}">
+        ${isFav?'❤':'♡'}
+      </button>
+    </div>
+    <div class="film-info">
+      <div class="film-title">${f.title}</div>
+      <div class="film-sub">
+        <span class="film-year">${f.year}</span>
+        <span class="film-rating-mini">⭐ ${f.rating}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// SECTIONS RENDER
+// ============================================================
+function renderTrending(){
+  const el = document.getElementById('trendingRow');
+  if(!el) return;
+  el.innerHTML = FILMS.filter(f=>f.isTrending).slice(0,8).map(f=>filmCard(f,true)).join('');
+}
+
+function renderFeatured(){
+  const el = document.getElementById('featuredGrid');
+  if(!el) return;
+  const top3 = [...FILMS].sort((a,b)=>b.rating-a.rating).slice(0,3);
+  el.innerHTML = top3.map(f=>`
+    <div class="featured-film" onclick="openFilm(FILMS.find(x=>x.id===${f.id}))">
+      <img src="${f.poster}" alt="${f.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x225/0f1724/e50914?text=🎬'">
+      <div class="featured-info">
+        <h3>${f.title}</h3>
+        <p>⭐ ${f.rating} · ${f.year} · ${f.genre}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderNew(){
+  const el = document.getElementById('newRow');
+  if(!el) return;
+  el.innerHTML = FILMS.filter(f=>f.isNew).slice(0,8).map(f=>filmCard(f)).join('');
+}
+
+function renderTopList(){
+  const el = document.getElementById('topList');
+  const el2 = document.getElementById('topPosterGrid');
+  if(!el) return;
+  const top = [...FILMS].sort((a,b)=>b.rating-a.rating).slice(0,8);
+  el.innerHTML = top.slice(0,5).map((f,i)=>`
+    <div class="top-item" onclick="openFilm(FILMS.find(x=>x.id===${f.id}))">
+      <div class="top-rank">${i+1}</div>
+      <img src="${f.poster}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/50x70/0f1724/e50914?text=🎬'">
+      <div class="top-info">
+        <h4>${f.title}</h4>
+        <p>${f.year} · ${f.genre}</p>
+      </div>
+      <div class="top-rating">⭐ ${f.rating}</div>
+    </div>
+  `).join('');
+  if(el2) el2.innerHTML = top.slice(5,9).map(f=>filmCard(f)).join('');
+}
+
+let currentGenre = 'all';
+const GENRES = ['Все','Боевик','Драма','Комедия','Фантастика','Триллер','Криминал','Ужасы','Фэнтези','Мультфильм','Аниме','Биография','История','Мелодрама'];
+
+function renderGenreTabs(){
+  const el = document.getElementById('genreTabs');
+  if(!el) return;
+  el.innerHTML = GENRES.map(g=>`<button class="genre-tab ${g==='Все'?'active':''}" onclick="filterGenre('${g}',this)">${g}</button>`).join('');
+  renderGenreRow('all');
+}
+
+function filterGenre(genre, btn){
+  document.querySelectorAll('#genreTabs .genre-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentGenre = genre==='Все'?'all':genre;
+  renderGenreRow(currentGenre);
+}
+
+function renderGenreRow(genre){
+  const el = document.getElementById('genreRow');
+  if(!el) return;
+  const films = genre==='all'?FILMS.slice(0,8):FILMS.filter(f=>f.genres.includes(genre)).slice(0,8);
+  el.innerHTML = films.map(f=>filmCard(f)).join('');
+}
+
+// ============================================================
+// CATALOG
+// ============================================================
+function buildGenreFilter(){
+  const el = document.getElementById('genreFilter');
+  if(!el) return;
+  const genres = [...new Set(FILMS.flatMap(f=>f.genres))].sort();
+  genres.forEach(g=>{
+    const opt = document.createElement('option');
+    opt.value = g; opt.textContent = g;
+    el.appendChild(opt);
+  });
+}
+
+function renderCatalog(){
+  const genre = document.getElementById('genreFilter').value;
+  const year = document.getElementById('yearFilter').value;
+  const sort = document.getElementById('sortFilter').value;
+  let films = [...FILMS];
+  if(genre) films = films.filter(f=>f.genres.includes(genre));
+  if(year==='before') films = films.filter(f=>f.year<2019);
+  else if(year) films = films.filter(f=>f.year==year);
+  if(sort==='rating') films.sort((a,b)=>b.rating-a.rating);
+  else if(sort==='year') films.sort((a,b)=>b.year-a.year);
+  else films.sort((a,b)=>a.title.localeCompare(b.title,'ru'));
+  catalogFiltered = films;
+  catalogPage = 1;
+  const el = document.getElementById('catalogGrid');
+  el.innerHTML = '<style>.skeleton-catalog{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}</style>';
+  setTimeout(()=>{
+    el.innerHTML = films.slice(0,20).map(f=>filmCard(f)).join('');
+    document.getElementById('loadMoreBtn').style.display = films.length>20?'block':'none';
+  },300);
+}
+
+function applyFilters(){ if(document.getElementById('catalogPage').style.display!=='none') renderCatalog() }
+
+function loadMore(){
+  catalogPage++;
+  const start = (catalogPage-1)*20;
+  const end = catalogPage*20;
+  document.getElementById('catalogGrid').innerHTML += catalogFiltered.slice(start,end).map(f=>filmCard(f)).join('');
+  if(end>=catalogFiltered.length) document.getElementById('loadMoreBtn').style.display='none';
+}
+
+// ============================================================
+// TOP PAGE
+// ============================================================
+function renderTopPage(){
+  const el = document.getElementById('bigTopList');
+  if(!el) return;
+  const top = [...FILMS].sort((a,b)=>b.rating-a.rating).slice(0,20);
+  el.innerHTML = top.map((f,i)=>`
+    <div class="top-item" onclick="openFilm(FILMS.find(x=>x.id===${f.id}))">
+      <div class="top-rank">${i+1}</div>
+      <img src="${f.poster}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/50x70/0f1724/e50914?text=🎬'">
+      <div class="top-info"><h4>${f.title}</h4><p>${f.year} · ${f.genre}</p></div>
+      <div class="top-rating">⭐ ${f.rating}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// NEW PAGE
+// ============================================================
+function renderNewPage(){
+  const el = document.getElementById('newPageGrid');
+  if(!el) return;
+  const newFilms = FILMS.filter(f=>f.isNew);
+  el.innerHTML = newFilms.map(f=>filmCard(f,true)).join('');
+}
+
+// ============================================================
+// PAGE NAV
+// ============================================================
+function showPage(page){
+  document.getElementById('homePage').style.display = page==='home'?'block':'none';
+  document.getElementById('catalogPage').style.display = page==='catalog'?'block':'none';
+  document.getElementById('topPage').style.display = page==='top'?'block':'none';
+  document.getElementById('newPage').style.display = page==='new'?'block':'none';
+  if(page==='catalog') renderCatalog();
+  if(page==='top') renderTopPage();
+  if(page==='new') renderNewPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setActive(btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('nav').classList.remove('mobile-open');
+}
+
+function setActiveNav(idx){
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b=>b.classList.remove('active'));
+  if(btns[idx]) btns[idx].classList.add('active');
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function handleSearch(q){
+  const box = document.getElementById('searchResults');
+  if(!q.trim()){box.classList.remove('show');return;}
+  const results = FILMS.filter(f=>
+    f.title.toLowerCase().includes(q.toLowerCase()) ||
+    f.genre.toLowerCase().includes(q.toLowerCase()) ||
+    f.year.toString().includes(q)
+  ).slice(0,6);
+  if(!results.length){
+    box.innerHTML = '<div class="search-no-results">🔍 Ничего не найдено</div>';
+  } else {
+    box.innerHTML = results.map(f=>`
+      <div class="search-result-item" onclick="openFilm(FILMS.find(x=>x.id===${f.id}));document.getElementById('searchResults').classList.remove('show');document.getElementById('searchInput').value=''">
+        <img src="${f.poster}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/45x65/0f1724/e50914?text=🎬'">
+        <div class="search-result-info">
+          <h4>${f.title}</h4>
+          <span>${f.year} · ${f.genre} · ⭐ ${f.rating}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+  box.classList.add('show');
+}
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.search-wrap')) document.getElementById('searchResults').classList.remove('show');
+});
+
+// ============================================================
+// FILM MODAL
+// ============================================================
+function openFilm(film){
+  if(!film) return;
+  currentFilm = film;
+  addToHistory(film);
+  document.getElementById('modalBg').src = film.poster;
+  document.getElementById('modalTitle').textContent = film.title;
+  const isFav = favorites.includes(film.id);
+  const meta = document.getElementById('modalMeta');
+  meta.innerHTML = `
+    <span class="meta-rating">⭐ ${film.rating}</span>
+    <span class="meta-tag">${film.year}</span>
+    ${film.genres.map(g=>`<span class="meta-tag">${g}</span>`).join('')}
+    <span class="meta-tag">⏱ ${film.duration}</span>
+    <span class="meta-tag">🎬 ${film.director}</span>
+  `;
+  document.getElementById('modalDesc').textContent = film.desc;
+  document.getElementById('modalPlayBtn').onclick = ()=>openPlayer(film);
+  const favBtn = document.getElementById('modalFavBtn');
+  favBtn.textContent = isFav?'❤ В избранном':'♡ В избранное';
+  favBtn.onclick = ()=>{toggleFav(film.id);favBtn.textContent=favorites.includes(film.id)?'❤ В избранном':'♡ В избранное'};
+  const cast = document.getElementById('modalCast');
+  cast.innerHTML = film.cast.map(name=>`
+    <div class="cast-item">
+      <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&size=60&background=1a2332&color=e50914&bold=true&length=1" alt="${name}">
+      <div class="cast-name">${name}</div>
+    </div>
+  `).join('');
+  const reviews = document.getElementById('modalReviews');
+  reviews.innerHTML = film.reviews.map(r=>`
+    <div class="review-item">
+      <div class="review-header">
+        <span class="reviewer">👤 ${r.user}</span>
+        <span class="review-stars">${'⭐'.repeat(r.stars)}</span>
+      </div>
+      <p class="review-text">${r.text}</p>
+    </div>
+  `).join('');
+  const similar = document.getElementById('modalSimilar');
+  const sim = FILMS.filter(f=>f.id!==film.id && f.genres.some(g=>film.genres.includes(g))).slice(0,6);
+  similar.innerHTML = sim.map(f=>`
+    <div class="mini-card" onclick="openFilm(FILMS.find(x=>x.id===${f.id}))">
+      <img src="${f.poster}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/120x180/0f1724/e50914?text=🎬'">
+      <p>${f.title}</p>
+    </div>
+  `).join('');
+  document.getElementById('modal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+// ============================================================
+// PLAYER
+// ============================================================
+function openPlayer(film){
+  if(!film) return;
+  currentFilm = film;
+  addToHistory(film);
+  document.getElementById('playerTitle').textContent = '▶ ' + film.title;
+  document.getElementById('playerBg').src = film.poster;
+  document.getElementById('player').classList.add('show');
+  document.getElementById('playBigBtn').style.display='flex';
+  document.getElementById('playerControls').style.display='none';
+  document.body.style.overflow='hidden';
+  isPlaying = false;
+  playerProgress = 0;
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('timeDisplay').textContent = '0:00 / 2:28:00';
+  document.getElementById('modal').classList.remove('show');
+}
+
+function startPlaying(){
+  document.getElementById('playBigBtn').style.display='none';
+  document.getElementById('playerControls').style.display='flex';
+  isPlaying = true;
+  startPlayerTimer();
+}
+
+function togglePlay(){
+  isPlaying = !isPlaying;
+  document.getElementById('playPauseBtn').textContent = isPlaying?'⏸':'▶';
+  if(isPlaying) startPlayerTimer(); else clearInterval(playerInterval);
+}
+
+function startPlayerTimer(){
+  clearInterval(playerInterval);
+  playerInterval = setInterval(()=>{
+    if(isPlaying && playerProgress < 100){
+      playerProgress += 0.05;
+      document.getElementById('progressFill').style.width = playerProgress+'%';
+      const total = 8880;
+      const current = Math.floor(total * playerProgress/100);
+      document.getElementById('timeDisplay').textContent = `${fmtTime(current)} / 2:28:00`;
+    }
+  }, 300);
+}
+
+function fmtTime(s){
+  const m = Math.floor(s/60);
+  const sec = Math.floor(s%60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+function skip(s){
+  playerProgress = Math.max(0,Math.min(100, playerProgress + s/88.8));
+  document.getElementById('progressFill').style.width = playerProgress+'%';
+}
+
+function seekVideo(e){
+  const bar = e.currentTarget;
+  const rect = bar.getBoundingClientRect();
+  playerProgress = ((e.clientX - rect.left)/rect.width)*100;
+  document.getElementById('progressFill').style.width = playerProgress+'%';
+}
+
+let muted = false;
+function toggleMute(){ muted=!muted; document.querySelector('.ctrl-btn[onclick="toggleMute()"]').textContent=muted?'🔇':'🔊' }
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement) document.getElementById('player').requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function closePlayer(){
+  document.getElementById('player').classList.remove('show');
+  document.body.style.overflow='';
+  clearInterval(playerInterval);
+  isPlaying = false;
+}
+
+// ============================================================
+// FAV / HISTORY
+// ============================================================
+function toggleFav(id){
+  const idx = favorites.indexOf(id);
+  if(idx===-1){
+    favorites.push(id);
+    showToast('Добавлено в избранное ❤','success');
+  } else {
+    favorites.splice(idx,1);
+    showToast('Удалено из избранного','info');
+  }
+  localStorage.setItem('cinemaFavorites', JSON.stringify(favorites));
+  const btn = document.getElementById('favBtn'+id);
+  if(btn){ btn.classList.toggle('active', favorites.includes(id)); btn.textContent=favorites.includes(id)?'❤':'♡' }
+}
+
+function addToHistory(film){
+  const exists = history.findIndex(h=>h.id===film.id);
+  if(exists!==-1) history.splice(exists,1);
+  history.unshift({id:film.id, time:new Date().toISOString()});
+  if(history.length>20) history = history.slice(0,20);
+  localStorage.setItem('cinemaHistory', JSON.stringify(history));
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function handleUserClick(){
+  if(currentUser) openProfile();
+  else document.getElementById('authModal').classList.add('show');
+}
+
+function closeAuth(){ document.getElementById('authModal').classList.remove('show') }
+
+function switchAuthTab(tab, btn){
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('loginForm').style.display = tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display = tab==='register'?'block':'none';
+}
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if(!email||!pass){ showToast('Заполните все поля','error'); return; }
+  const users = JSON.parse(localStorage.getItem('cinemaUsers')||'[]');
+  const user = users.find(u=>u.email===email && u.pass===pass);
+  if(!user){ showToast('Неверный email или пароль','error'); return; }
+  loginUser(user);
+}
+
+function doGuestLogin(){
+  loginUser({name:'Гость', email:'guest@cinema.ru'});
+}
+
+function doRegister(){
+  const name = document.getElementById('regName').value;
+  const email = document.getElementById('regEmail').value;
+  const pass = document.getElementById('regPass').value;
+  if(!name||!email||!pass){ showToast('Заполните все поля','error'); return; }
+  if(pass.length<6){ showToast('Пароль минимум 6 символов','error'); return; }
+  const users = JSON.parse(localStorage.getItem('cinemaUsers')||'[]');
+  if(users.find(u=>u.email===email)){ showToast('Email уже используется','error'); return; }
+  const newUser = {name,email,pass};
+  users.push(newUser);
+  localStorage.setItem('cinemaUsers', JSON.stringify(users));
+  loginUser(newUser);
+}
+
+function loginUser(user){
+  currentUser = user;
+  localStorage.setItem('cinemaUser', JSON.stringify(user));
+  closeAuth();
+  updateUserUI();
+  showToast(`Добро пожаловать, ${user.name}! 🎬`, 'success');
+}
+
+function logout(){
+  currentUser = null;
+  localStorage.removeItem('cinemaUser');
+  closeProfile();
+  updateUserUI();
+  showToast('Вы вышли из аккаунта','info');
+}
+
+function updateUserUI(){
+  const av = document.getElementById('userAvatarBtn');
+  if(currentUser){
+    const initials = currentUser.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+    av.textContent = initials;
+    av.title = currentUser.name;
+  } else {
+    av.textContent = '?';
+    av.title = 'Войти';
+  }
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function openProfile(){
+  if(!currentUser){ document.getElementById('authModal').classList.add('show'); return; }
+  const favFilms = favorites.map(id=>FILMS.find(f=>f.id===id)).filter(Boolean);
+  const histFilms = history.map(h=>FILMS.find(f=>f.id===h.id)).filter(Boolean);
+  const initials = currentUser.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('profileAvatar').textContent = initials;
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  document.getElementById('profileFavCount').textContent = favFilms.length;
+  document.getElementById('profileHistCount').textContent = histFilms.length;
+  const favGrid = document.getElementById('favGrid');
+  favGrid.innerHTML = favFilms.length?favFilms.map(f=>`
+    <div class="mini-card" onclick="openFilm(FILMS.find(x=>x.id===${f.id}));closeProfile()">
+      <img src="${f.poster}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/110x165/0f1724/e50914?text=🎬'">
+      <p>${f.title}</p>
+    </div>
+  `).join(''):`<div class="empty-state"><div class="emoji">❤️</div><p>Нет избранных фильмов</p></div>`;
+  const histGrid = document.getElementById('historyGrid');
+  histGrid.innerHTML = histFilms.length?histFilms.map(f=>`
+    <div class="mini-card" onclick="openFilm(FILMS.find(x=>x.id===${f.id}));closeProfile()">
+      <img src="${f.poster}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/110x165/0f1724/e50914?text=🎬'">
+      <p>${f.title}</p>
+    </div>
+  `).join(''):`<div class="empty-state"><div class="emoji">🕐</div><p>История просмотров пуста</p></div>`;
+  document.getElementById('profileModal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function openFavorites(){ if(currentUser) openProfile(); else document.getElementById('authModal').classList.add('show') }
+
+function closeProfile(){
+  document.getElementById('profileModal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function switchProfileTab(tab, btn){
+  document.querySelectorAll('.profile-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.profile-tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+}
+
+function clearHistory(){
+  history = [];
+  localStorage.removeItem('cinemaHistory');
+  showToast('История очищена','info');
+  document.getElementById('historyGrid').innerHTML='<div class="empty-state"><div class="emoji">🕐</div><p>История просмотров пуста</p></div>';
+}
+
+// ============================================================
+// THEME
+// ============================================================
+let isDark = !document.documentElement.hasAttribute('data-theme') || document.documentElement.getAttribute('data-theme')==='dark';
+function toggleTheme(){
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark?'':'light');
+  document.querySelector('.icon-btn[onclick="toggleTheme()"]').textContent = isDark?'☀️':'🌙';
+  showToast(isDark?'Тёмная тема включена':'Светлая тема включена','info');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function showToast(msg, type='info'){
+  const toast = document.getElementById('toast');
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  document.getElementById('toastIcon').textContent = icons[type]||'ℹ️';
+  document.getElementById('toastMsg').textContent = msg;
+  toast.className = 'show '+type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toast.className='', 3000);
+}
+
+// ============================================================
+// SCROLL
+// ============================================================
+function initScrollBehavior(){
+  window.addEventListener('scroll',()=>{
+    const h = document.getElementById('header');
+    h.classList.toggle('scrolled', window.scrollY>50);
+    document.getElementById('scrollTop').classList.toggle('show', window.scrollY>300);
+  });
+}
+
+// ============================================================
+// MOBILE MENU
+// ============================================================
+function toggleMobileMenu(){
+  document.getElementById('nav').classList.toggle('mobile-open');
+}
+
+</script>
+</body>
+</html>
